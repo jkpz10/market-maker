@@ -4,6 +4,7 @@ Use one row per feature slice. Keep feature work on its own `feature/<kebab-case
 
 | Sprint | Feature | Branch | Worktree Path | Status | Acceptance Criteria |
 |---|---|---|---|---|---|
+| Sprint 0 / Foundation | NativeWind and feature based Expo architecture | `feature/foundation-nativewind-architecture` | `.worktrees/foundation-nativewind-architecture` | In Review | NativeWind 4 stable with Tailwind 3; Discover search, categories, favorites and event cards render via extracted NativeWind feature modules; Expo Router root uses `src/app/`; TypeScript, lint and Expo dependency checks pass. |
 | Sprint 1 | TBD | `feature/<kebab-case-feature>` | `.worktrees/<kebab-case-feature>` | Backlog | TBD during Sprint 1 planning |
 
 ## Statuses
