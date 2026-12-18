@@ -1,4 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
+import { Heart } from 'lucide-react-native';
+import { AppIcon } from '@/components/ui/AppIcon';
+import { colors } from '@/constants/theme';
 
 type Props = { saved: boolean; onToggleSaved: () => void };
 
@@ -37,11 +40,19 @@ export function FeaturedEventCard({ saved, onToggleSaved }: Props) {
             accessibilityRole="button"
             accessibilityLabel={saved ? 'Remove saved event' : 'Save event'}
           >
-            <Text className="text-[19px] text-rose">{saved ? '♥' : '♡'}</Text>
+            <AppIcon
+              icon={Heart}
+              size={19}
+              color={colors.rose}
+              fill={saved ? colors.rose : 'none'}
+            />
           </Pressable>
         </View>
         <View className="mt-3 flex-row items-center justify-between border-t border-line pt-2.5">
-          <Text className="text-[10px] font-bold text-secondary">● Applications open</Text>
+          <View className="flex-row items-center">
+            <View className="mr-1 h-1.5 w-1.5 rounded-full bg-secondary" />
+            <Text className="text-[10px] font-bold text-secondary">Applications open</Text>
+          </View>
           <Text className="text-[11px] font-bold text-black">from ₱1,500</Text>
         </View>
       </View>

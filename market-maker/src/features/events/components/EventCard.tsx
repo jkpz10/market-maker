@@ -1,4 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
+import { Heart } from 'lucide-react-native';
+import { AppIcon } from '@/components/ui/AppIcon';
+import { colors } from '@/constants/theme';
 import type { MarketEvent } from '../types';
 
 type Props = { event: MarketEvent; saved: boolean; onToggleSaved: () => void };
@@ -31,15 +34,21 @@ export function EventCard({ event, saved, onToggleSaved }: Props) {
             accessibilityRole="button"
             accessibilityLabel={saved ? 'Remove saved event' : 'Save event'}
           >
-            <Text className={`text-lg ${saved ? 'text-rose' : 'text-muted'}`}>
-              {saved ? '♥' : '♡'}
-            </Text>
+            <AppIcon
+              icon={Heart}
+              size={18}
+              color={saved ? colors.rose : colors.muted}
+              fill={saved ? colors.rose : 'none'}
+            />
           </Pressable>
         </View>
         <Text className="mt-1 text-[10px] text-secondary">{event.organizer}</Text>
         <Text className="mt-0.5 text-[10px] text-secondary">{event.place}</Text>
         <View className="mt-2 flex-row items-center justify-between">
-          <Text className="flex-1 text-[8px] font-bold text-secondary">● {event.tag}</Text>
+          <View className="flex-1 flex-row items-center">
+            <View className="mr-1 h-1.5 w-1.5 rounded-full bg-secondary" />
+            <Text className="text-[8px] font-bold text-secondary">{event.tag}</Text>
+          </View>
           <Text className="text-[10px] font-bold text-black">{event.fee}</Text>
         </View>
       </View>

@@ -1,9 +1,30 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StatusBar, Text, TextInput, View } from 'react-native';
+import {
+  CalendarDays,
+  Heart,
+  House,
+  MapPin,
+  Search,
+  SlidersHorizontal,
+  UserRound,
+} from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import type { LucideIcon } from 'lucide-react-native';
+import { AppIcon } from '@/components/ui/AppIcon';
+import { colors } from '@/constants/theme';
 import { EventCard } from '../components/EventCard';
 import { FeaturedEventCard } from '../components/FeaturedEventCard';
 import { useDiscoverEvents } from '../hooks/useDiscoverEvents';
+
+const tabs = [
+  { label: 'Discover', icon: House },
+  { label: 'Saved', icon: Heart },
+  { label: 'My events', icon: CalendarDays },
+  { label: 'Profile', icon: UserRound },
+] satisfies readonly { label: string; icon: LucideIcon }[];
+
+type TabLabel = (typeof tabs)[number]['label'];
 
 export function DiscoverScreen() {
   const {
@@ -16,7 +37,7 @@ export function DiscoverScreen() {
     toggleSaved,
     visibleEvents,
   } = useDiscoverEvents();
-  const [activeTab, setActiveTab] = useState('Discover');
+  const [activeTab, setActiveTab] = useState<TabLabel>('Discover');
   return (
     <SafeAreaView className="flex-1 bg-canvas">
       <StatusBar barStyle="dark-content" />
@@ -42,14 +63,18 @@ export function DiscoverScreen() {
           </Pressable>
         </View>
         <View className="mb-[22px] mt-3.5 flex-row items-center">
-          <Text className="mr-1.5 text-lg text-secondary">⌖</Text>
+          <View className="mr-1.5">
+            <AppIcon icon={MapPin} size={16} />
+          </View>
           <Text className="text-[13px] font-medium text-secondary">Cagayan de Oro</Text>
           <Pressable className="ml-2 min-h-11 justify-center">
             <Text className="text-xs font-bold text-black">Change</Text>
           </Pressable>
         </View>
         <View className="h-[52px] flex-row items-center rounded-[15px] border border-line bg-white pl-4 pr-2">
-          <Text className="mr-2 text-2xl text-secondary">⌕</Text>
+          <View className="mr-2">
+            <AppIcon icon={Search} size={19} />
+          </View>
           <TextInput
             value={search}
             onChangeText={setSearch}
@@ -63,7 +88,7 @@ export function DiscoverScreen() {
             className="h-[38px] w-10 items-center justify-center rounded-[11px] bg-canvas"
             accessibilityLabel="Filter events"
           >
-            <Text className="text-xl text-black">☷</Text>
+            <AppIcon icon={SlidersHorizontal} size={18} color={colors.black} />
           </Pressable>
         </View>
         <View className="mb-4 mt-[27px] flex-row items-center justify-between">
@@ -135,13 +160,9 @@ export function DiscoverScreen() {
         <View className="h-3" />
       </ScrollView>
       <View className="flex-row justify-around border-t border-line bg-white pb-2 pt-2">
-        {[
-          ['Discover', '⌂'],
-          ['Saved', '♡'],
-          ['My events', '▤'],
-          ['Profile', '◯'],
-        ].map(([label, icon]) => {
+        {tabs.map(({ label, icon }) => {
           const active = label === activeTab;
+          const IconColor = active ? colors.black : colors.muted;
           return (
             <Pressable
               key={label}
@@ -150,11 +171,14 @@ export function DiscoverScreen() {
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
             >
-              <Text
-                className={`h-[23px] text-xl leading-[23px] ${active ? 'text-black' : 'text-muted'}`}
-              >
-                {icon}
-              </Text>
+              <View className="h-[23px] justify-center">
+                <AppIcon
+                  icon={icon}
+                  size={19}
+                  color={IconColor}
+                  fill={label === 'Saved' && active ? colors.rose : 'none'}
+                />
+              </View>
               <Text
                 className={`text-[9px] font-semibold ${active ? 'font-extrabold text-black' : 'text-muted'}`}
               >
