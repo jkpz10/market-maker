@@ -61,10 +61,10 @@ Install Android Studio. In its setup wizard, install Android SDK, Android SDK Pl
 
 ## 3. Start the PopUp frontend
 
-The Expo project is already scaffolded in `popup-app`. Open that folder in VS Code or Cursor (File > Open Folder), then open its integrated terminal:
+The Expo project is already scaffolded in `market-maker`. Open that folder in VS Code or Cursor (File > Open Folder), then open its integrated terminal:
 
 ```sh
-cd "/Users/jazzayas/Documents/ChatGPT/Mobile Development Goal/popup-app"
+cd "/Users/jazzayas/Documents/ChatGPT/Mobile Development Goal/market-maker"
 npx expo start
 ```
 
