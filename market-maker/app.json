@@ -1,5 +1,7 @@
 {
   "expo": {
+    "plugins": ["expo-router"],
+    "experiments": { "typedRoutes": true },
     "name": "popup-app",
     "slug": "popup-app",
     "version": "1.0.0",
