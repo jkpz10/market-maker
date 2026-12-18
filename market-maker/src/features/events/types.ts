@@ -1,5 +1,5 @@
-export type EventCategory = "Food" | "Drinks" | "Non-food";
-export type EventFilter = "All" | EventCategory;
+export type EventCategory = 'Food' | 'Drinks' | 'Non-food';
+export type EventFilter = 'All' | EventCategory;
 
 export type MarketEvent = {
   id: string;
