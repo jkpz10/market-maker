@@ -42,10 +42,9 @@ export function filterSearchEvents(
   now = new Date(),
 ): MarketEvent[] {
   const category = criteria.category as EventCategory | 'All';
-  const today = startOfLocalDay(now);
   return filterEvents(events, criteria.query, category).filter((event) => {
     const startsAt = new Date(event.startAt);
-    return startsAt >= today && matchesDateFilter(event, criteria.date, now);
+    return startsAt >= now && matchesDateFilter(event, criteria.date, now);
   });
 }
 
