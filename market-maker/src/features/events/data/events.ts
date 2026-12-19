@@ -172,8 +172,8 @@ function addDays(date: Date, days: number): Date {
   return result;
 }
 
-function toIsoAtLocalNoon(date: Date): string {
-  date.setHours(12, 0, 0, 0);
+function toIsoAtLocalTime(date: Date, hours: number, minutes = 0): string {
+  date.setHours(hours, minutes, 0, 0);
   return date.toISOString();
 }
 
@@ -182,19 +182,29 @@ export function getFixtureEvents(now = new Date()): MarketEvent[] {
   today.setHours(0, 0, 0, 0);
   const daysRemainingInWeek = 6 - ((today.getDay() + 6) % 7);
   return fixtureEvents.map(({ startDayOffset, durationDays, ...event }) => {
-    const currentWeekOffset = Math.min(startDayOffset - 1, daysRemainingInWeek);
-    const effectiveOffset =
-      event.id === 'weekend-market'
-        ? 0
-        : event.id === 'sunday-social'
-          ? currentWeekOffset
-          : event.id === 'night-market'
-            ? Math.min(2, daysRemainingInWeek)
-            : startDayOffset;
+    const isTodayFeaturedFixture = event.id === 'weekend-market' || event.id === 'sunday-social';
+    const effectiveOffset = isTodayFeaturedFixture
+      ? 0
+      : event.id === 'night-market'
+        ? Math.min(2, daysRemainingInWeek)
+        : startDayOffset;
+    const startTime = isTodayFeaturedFixture
+      ? new Date(now.getTime() + (event.id === 'weekend-market' ? 60 : 120) * 60_000)
+      : addDays(today, effectiveOffset);
+    const durationEnd = addDays(startTime, durationDays - 1);
+    if (isTodayFeaturedFixture && durationDays === 1) {
+      durationEnd.setHours(durationEnd.getHours() + 3);
+    }
+    const startAt = isTodayFeaturedFixture
+      ? startTime.toISOString()
+      : toIsoAtLocalTime(startTime, 12);
+    const endAt = isTodayFeaturedFixture
+      ? durationEnd.toISOString()
+      : toIsoAtLocalTime(durationEnd, 12);
     return {
       ...event,
-      startAt: toIsoAtLocalNoon(addDays(today, effectiveOffset)),
-      endAt: toIsoAtLocalNoon(addDays(today, effectiveOffset + durationDays - 1)),
+      startAt,
+      endAt,
     };
   });
 }
