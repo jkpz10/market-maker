@@ -4,7 +4,7 @@
 **Product:** A local popup market platform connecting event organizers and small merchants  
 **Initial market:** Cagayan de Oro, Philippines (a starting assumption based on the founder's CV)  
 **Document status:** Product discovery and MVP plan  
-**Last updated:** December 18, 2026
+**Last updated:** December 19, 2026
 
 ## 1. Product idea
 
@@ -55,21 +55,29 @@ The MVP should support one complete workflow: an organizer publishes an event; a
 ### P0 - required for pilot
 
 **Accounts and profiles**
-- Sign up and sign in with Google; support email sign-in as a fallback if pilot users need it.
+- Sign up and sign in with Google.
 - Choose or add Merchant and Organizer roles.
-- Merchant profile: business name, description, category (food, drinks, non-food), contact details, logo/photo, social link, and portfolio/setup photos.
-- Organizer profile: organizer name, description, contact details, and profile image.
+- Merchant profile: business name, description, category (food, drinks, non-food), contact details, and optional social link.
+- Organizer profile: organizer name and contact details.
 - Edit profile and sign out.
 
 **Event discovery and details**
-- Browse published upcoming events, ordered by date.
-- Filter by date and merchant category fit; search by event name or location.
-- Event detail: title, dates and hours, venue/address, organizer, application deadline, categories accepted, capacity, rental price, rules, setup instructions, event photos, and application count/status summary.
+- Merchant Home: multiple events starting this week in Featured this week, followed by the first three upcoming published events in Coming up; paginate Coming up as the merchant scrolls.
+- Separate minimal Search screen with back-to-Home action, search, date/category filters, total result count, six initial results, and infinite pagination.
+- Save/unsave events for later; Saved is separate from My Events and does not reserve a place.
+- Reuse one event card across Home, Search, and Saved. Event detail: title, dates and hours, venue/address, organizer, application deadline, accepted categories, capacity when supplied, rental price, rules, setup instructions, and current application state. Do not show counts of applicants or acceptances.
 - Clear event lifecycle: draft, published, closed, completed, cancelled.
 
+**Merchant navigation and follow-through screens**
+- Bottom tabs: Home, Saved, My Events, Profile. Search opens as a separate screen from Home.
+- Event detail and application screens let a merchant review terms, submit a short application, and see confirmation.
+- My Events lists the merchant's applications/participation with readable status, next step, organizer message, and access to instructions, stall assignment, updates, and payment ledger when available.
+- Profile lets a merchant view/edit business details and account settings, sign out, and switch roles when enabled.
+- Lists include loading, empty, error/retry, refresh, and pagination states as applicable.
+
 **Applications**
-- Merchant applies to an event using their saved profile and answers event-specific questions.
-- Merchant can see own application status: submitted, under review, accepted, waitlisted, on hold, declined, or withdrawn.
+- Merchant applies to an event using their saved profile and a short fixed form.
+- Merchant can see own application status: submitted, accepted, waitlisted, on hold, declined, or withdrawn.
 - Organizer sees a private applicant list with category, application time, returning/new marker, participation history, and notes.
 - Organizer can change status and optionally include a message to the merchant.
 - Prevent duplicate active applications to the same event.
@@ -99,7 +107,7 @@ The MVP should support one complete workflow: an organizer publishes an event; a
 - Organizer merchant CRM: search, tags, new/returning labels, participation and attendance history across events.
 - Application review filters, bulk status actions, exports, waitlist promotion, and reusable event templates.
 - Event photo galleries and merchant setup galleries with moderation/reporting.
-- Saved events, calendar export, and merchant portfolio sharing link.
+- Calendar export and merchant portfolio sharing link.
 - Email notifications and transactional templates.
 
 ### P2 - growth and revenue experiments
@@ -115,13 +123,13 @@ Do not choose a revenue model until organizer and merchant interviews identify w
 
 ### Merchant applies
 
-1. Open event discovery and filter by date/category.
-2. Review the event, rules, cost, and application deadline.
-3. Create or confirm merchant profile and answer event questions.
-4. Submit and see a timestamped confirmation with status `Submitted`.
-5. Get an update when the organizer changes status.
+1. Open Home and browse Featured this week and the first three Coming up events, or open Search to filter/search the six-result first page and paginate.
+2. Optionally save an event for later; find or remove it in Saved.
+3. Review the event details, rules, cost, accepted categories, and application deadline.
+4. Create or confirm the merchant profile, submit the short application, and see a timestamped confirmation.
+5. Open My Events to see application status, organizer message, and next step; return to the application detail for the latest history.
 6. If accepted, review stall assignment, instructions, amount due, recorded installments, and remaining balance.
-7. After the event, view participation history and optionally add setup photos.
+7. Use Profile to maintain business details and account settings; after the event, My Events retains the participation record.
 
 ### Organizer manages an event
 
@@ -138,58 +146,61 @@ Do not choose a revenue model until organizer and merchant interviews identify w
 
 Use one-week or two-week iterations. At the start of each iteration, choose a small outcome; at the end, demo it to at least one organizer or merchant. Maintain a prioritized backlog and revise it after each pilot conversation.
 
-### Sprint 0 - discovery and setup
+### Sprint 0 - foundation (complete)
 
-- Interview organizers and merchants; map current process.
-- Confirm first pilot organizer, event, categories, and operating rules.
-- Create low-fidelity flows and clickable screens for discovery, event details, application review, status, stall assignment, and payment ledger.
-- Set up repository, issue board, environments, code style, and a short README.
-- Define data handling, account roles, and who can see private applications/payment records.
+- Expo React Native app with TypeScript, Expo Router, NativeWind, icon library, formatting, and PR workflow.
 
-**Exit:** One organizer confirms the end-to-end pilot workflow; main screens and acceptance criteria are agreed.
+**Exit:** The app foundation is ready for merchant screen work.
 
-### Sprint 1 - foundation and authentication
+### Sprint 1 - merchant Home and Search screens
 
-- Expo React Native app with TypeScript, navigation, theme, loading/error/empty states.
-- Supabase project, Postgres schema, migrations, and Google sign-in.
-- RLS policies for user roles, profile ownership, and private event/application data.
-- User profile and role setup.
+- Build the merchant tab shell and Home screen using typed fixture data.
+- Show multiple current-week events in Featured this week and three initial Coming up event cards.
+- Add the separate minimal Search screen with filters, result count, six initial results, and cursor-style infinite scrolling over fixtures.
+- Match event cards across Home and Search; add loading, empty, error/retry, refresh, and end-of-results states.
 
-**Exit:** A user can sign in, create a profile, and access only rows allowed by tested RLS policies for their role.
+**Exit:** A merchant can browse, search, filter, and paginate a realistic event catalogue locally; no production event API is required for this screen-first prototype.
 
-### Sprint 2 - organizer event publishing
+### Sprint 2 - event details and application screens
 
-- Organizer profile and event create/edit/draft/publish.
-- Event list and event details for merchants.
-- Image uploads for event cover and rules/layout preview.
+- Add event detail, fixed application form, submit confirmation, and clear closed/deadline/duplicate/error states.
+- Add the signed-out apply gate and merchant sign-in/profile setup screens; after setup, return the merchant to the event they intended to apply to.
+- Use local fixtures and app state to validate the screen flow before backend integration.
 
-**Exit:** An organizer can publish an event and a signed-in merchant can find and inspect it.
+**Exit:** A merchant can navigate from a discovery card through event review to an application confirmation in the prototype; a signed-out merchant can complete the mocked sign-in/profile setup and resume that flow.
 
-### Sprint 3 - merchant application and organizer review
+### Sprint 3 - Saved, My Events, and Profile screens
 
-- Merchant profile and event application form.
-- Duplicate application handling.
-- Organizer applicant list, filtering, and status changes with notes/messages.
-- Merchant application status view.
+- Add save/unsave and an empty state to Saved.
+- Add My Events application list and detail/status timeline, including organizer message and next action.
+- Add merchant Profile view/edit and account/role settings UI.
+- Continue to use typed local fixtures; keep Saved distinct from applied events.
 
-**Exit:** Apply-to-decision workflow works end to end with correct role permissions.
+**Exit:** The merchant-facing screen map and navigation can be reviewed end to end with realistic states.
 
-### Sprint 4 - stalls and payment ledger
+### Sprint 4 - connect merchant screens to Supabase
 
-- Upload layout image and create named stalls.
-- Assign accepted applicants to stalls and show assignments to merchants.
-- Record installments, calculate balances, and show payment history.
+- Set up Supabase Auth, merchant profile, event discovery/detail, saved events, application submission, and My Events queries/mutations.
+- Add schema, migrations, indexes, RLS tests, pagination, storage policies, and reliable loading/error/offline handling.
+- Replace fixture services incrementally while preserving the approved screen behavior.
 
-**Exit:** A pilot organizer can assign stalls and record a deposit/final payment; merchant sees a consistent balance.
+**Exit:** A signed-in merchant can browse live events, save one, apply, and see their application through RLS-protected data.
 
-### Sprint 5 - updates, history, and pilot polish
+### Sprint 5 - organizer publish and application review
 
-- Event updates and relevant realtime refresh.
-- Activity history for status, stalls, and payment records.
-- Accessibility, empty/error states, performance, privacy review, and feedback fixes.
-- Prepare store listing assets, privacy policy, support contact, demo data, and portfolio README/video.
+- Organizer creates/publishes events and manages applicant decisions/messages.
+- Merchant sees the organizer's decision and event instructions in My Events.
 
-**Exit:** Pilot users can complete the agreed workflow without a spreadsheet/chat being the source of truth for these core steps.
+**Exit:** The organizer-to-merchant application decision loop works end to end with role permissions.
+
+### Sprint 6 - stalls, payment ledger, updates, and pilot polish
+
+- Upload a static layout, create named stalls, and assign accepted applicants.
+- Record installments and show balances/payment history.
+- Post event updates and refresh relevant merchant screens.
+- Complete accessibility, empty/error/offline states, performance/privacy review, and pilot readiness.
+
+**Exit:** Pilot users can complete the agreed event workflow with the app as the source of truth for applications and coordination.
 
 ### After MVP
 
@@ -229,6 +240,7 @@ Use PostgreSQL tables and foreign keys. Supabase Auth owns login identities; pub
 - `profiles`: user ID, display name, timestamps.
 - `user_roles`: user ID and role (`merchant`, `organizer`), unique per pair.
 - `merchant_profiles`: owner user ID, business name, category, description, contact, optional social link.
+- `saved_events`: merchant profile, event, and saved timestamp; unique merchant/event pair and owner-only RLS.
 - `organizer_profiles`: owner user ID, organizer name, contact.
 - `events`: organizer profile, title/description, venue/address, start/end/deadline, accepted categories, capacity, fee/currency, rules/instructions, cover/layout storage path, lifecycle, timestamps.
 - `applications`: event, merchant profile, status, merchant-visible message, timestamps. Enforce a unique event/merchant pair.
@@ -238,7 +250,7 @@ Use PostgreSQL tables and foreign keys. Supabase Auth owns login identities; pub
 - `payment_entries`: application, amount in centavos, currency, payment/adjustment type, adjustment direction/reason, method/reference, author, timestamp.
 - `event_updates`: event, author, text, timestamp.
 
-Important indexes: events by status/date; applications by event/status/date; unique event/merchant application; payments by application/time; updates by event/time; stalls by event/label. Keep unbounded activity histories in their own rows rather than embedding them in events.
+Important indexes: events by status/date; saved events by merchant/save time; applications by event/status/date; unique event/merchant application; payments by application/time; updates by event/time; stalls by event/label. Keep unbounded activity histories in their own rows rather than embedding them in events.
 
 ## 9. Permissions and trust requirements
 
@@ -252,7 +264,7 @@ Important indexes: events by status/date; applications by event/status/date; uni
 
 ## 10. Minimal UX direction
 
-- Use a bottom tab bar for the merchant's primary areas: Discover, My Applications, Saved/History, Profile.
+- Use a bottom tab bar for the merchant's primary areas: Home, Saved, My Events, Profile. Open Search as a separate screen from Home.
 - Organizer home should focus on upcoming events and application tasks; event management can use an event-specific tab group.
 - Keep event cards scannable: date, location, categories, fee, deadline, and status.
 - Show application status as both a concise label and a plain-language next step.
@@ -285,7 +297,7 @@ Measure these during the pilot before adding more features:
 
 1. Do organizers require approval of merchants before event details are public?
 2. Which fields are mandatory for an application, and do different events need custom questions?
-3. Do organizers need a public application count, or should counts be hidden until selection closes?
+3. Which applicant counts, if any, do organizers need in their private event dashboard? Do not expose these counts to merchants during the MVP.
 4. What evidence is enough for organizers to mark a payment received?
 5. Should merchants be able to withdraw or edit an application before the deadline?
 6. Who can see event updates: all applicants, accepted merchants, or both?

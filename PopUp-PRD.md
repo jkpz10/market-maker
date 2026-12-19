@@ -1,8 +1,8 @@
 # PopUp - Product Requirements Document
 
-**Version:** 1.0  
+**Version:** 1.1
 **Status:** MVP definition  
-**Date:** December 18, 2026  
+**Date:** December 19, 2026
 **Product:** Mobile-first marketplace and coordination tool for popup market organizers and merchants  
 **Initial pilot:** One organizer and one event in Cagayan de Oro, Philippines
 
@@ -84,10 +84,20 @@ Requirements:
 
 ### 5.3 Event discovery
 
-- Merchants see upcoming published events, sorted by date.
-- Merchants can filter by category and date; keyword search is optional for MVP if the event list is small.
-- The event card shows name, date, location, fee, and category fit.
-- Event details include organizer name, rules, application deadline, and application action.
+- The merchant Home screen has a **Featured this week** section that can show multiple events in a horizontal carousel. For MVP, feature events whose start date falls in the current week; this is an organic date-based section, not paid placement. Hide it when there are no matches.
+- The **Coming up** section shows the first three upcoming, published events sorted by date. Fetch the next page as the merchant reaches the end of the list; stop when the server reports no more results.
+- Search opens a separate, minimal screen with a back action to Home, a search field, and filters for event date and accepted merchant category. Show the total matching result count and six results on the first page; fetch more as the merchant scrolls when additional results exist.
+- Home, search, saved, and related lists use the same event card: cover/bright placeholder, name, date, location, rental fee, category, and a save control. Do not show public counts of submitted/accepted merchants in MVP. These can create misleading expectations and add privacy/competition questions.
+- Event details show organizer name, full date/time and venue, fee, accepted categories, rules, setup instructions, application deadline, and the current merchant's application state and primary action.
+- A merchant can save or unsave an event for later. Saving is separate from applying and does not reserve a place.
+- Discovery, search, saved-event, and event-detail screens must have loading, empty, error/retry, and pull-to-refresh states where applicable. Pagination must prevent duplicate cards and expose a retry if loading another page fails.
+
+**Acceptance criteria**
+- Given published events exist, when a merchant opens Home, then the screen shows multiple events starting this week in Featured this week and up to three chronologically sorted events in Coming up.
+- Given more upcoming events exist, when the merchant reaches the end of the current Coming up page, then the next page loads without duplicating events; when no more exist, pagination stops.
+- Given a search/filter is submitted, when matching events exist, then the separate results screen shows the total result count and up to six initial cards, with more fetched on scroll.
+- Given there are no matches or the network request fails, when the list is displayed, then a clear empty or retry state appears and Home remains reachable.
+- Given a merchant saves an event, when they open Saved, then the event appears there and can be removed without creating an application.
 - Do not show public counts of submitted/accepted merchants in MVP. These can create misleading expectations and add privacy/competition questions.
 
 ### 5.4 Applications and decisions
@@ -150,12 +160,13 @@ Store amounts as integer centavos with currency code `PHP`; do not use floating-
 ### Flow B: Merchant applies
 
 1. Sign in and complete a merchant profile.
-2. Browse upcoming events and filter by category/date.
-3. Open an event and review cost, rules, location, and deadline.
-4. Submit the application.
-5. See confirmation and `Submitted` status.
-6. Reopen My Applications to see status and organizer message.
-7. If accepted, review setup instructions, stall assignment, amount due, payments recorded, and remaining balance.
+2. Browse Home's weekly featured events and Coming up list, or open the separate Search screen and filter/search the results.
+3. Optionally save an event for later; find it in Saved.
+4. Open an event and review cost, rules, location, accepted categories, and application deadline.
+5. Submit the short application and see a confirmation with its current status.
+6. Open My Events to review submitted, decided, upcoming, or completed applications; open an item for status history and organizer messages.
+7. If accepted, review setup instructions, stall assignment, amount due, payments recorded, remaining balance, and event updates when available.
+8. Open Profile to update merchant business details and account settings.
 
 ### Flow C: Organizer reviews applications
 
@@ -217,6 +228,17 @@ social_url          text nullable
 created_at          timestamptz
 updated_at          timestamptz
 ```
+
+### `saved_events`
+
+```text
+merchant_profile_id uuid references merchant_profiles(id)
+event_id            uuid references events(id)
+saved_at            timestamptz
+primary key (merchant_profile_id, event_id)
+```
+
+RLS allows a merchant to create, list, and remove only their own saved events. The Saved screen lists saved events that remain published and upcoming. Saving does not reserve a place or create an application.
 
 ### `organizer_profiles`
 
@@ -321,6 +343,7 @@ Use a Supabase Storage bucket for event cover/layout images. Store bucket paths 
 ### Important indexes
 
 - `events(status, start_at)` for upcoming discovery.
+- `saved_events(merchant_profile_id, saved_at desc)` for the merchant's Saved screen.
 - `applications(event_id, status, submitted_at)` for organizer review.
 - Unique `applications(event_id, merchant_profile_id)` to prevent duplicate applications.
 - `payment_entries(application_id, recorded_at)` for merchant/organizer ledger views.
@@ -366,7 +389,13 @@ Supabase REST/PostgREST remains available for cases where the GraphQL API or cli
 ## 9. UX requirements
 
 - One mobile app with role-specific navigation; allow role switching if a user has both roles.
-- Merchant navigation: Discover, My Applications, Profile.
+- Merchant tab navigation: **Home**, **Saved**, **My Events**, and **Profile**. Search is a separate screen opened from Home, with a back action returning to Home.
+- Home keeps multiple weekly featured events visually distinct from the chronologically ordered Coming up feed. Show three Coming up cards initially and paginate as more are available.
+- Search results reuse the Coming up event card, show a total count, and load six results initially before paginating.
+- Saved contains bookmarked events that have not necessarily been applied to. My Events contains applications and participation records; keep these concepts distinct.
+- My Events should make application state and next action easy to scan, with simple filters for **Needs attention / Upcoming / Past** only if these filters remain clear and useful; otherwise use a single chronological list with status labels.
+- Profile lets merchants view/edit business name, category, description, contact, and social link; include sign-out and role switching when the account has both roles.
+- Event details, application submission/confirmation, and application status detail are required supporting screens for a usable merchant flow, even though they were not in the initial screen list.
 - Organizer navigation: Events, Applications/tasks, Profile.
 - Use concise status labels with a plain-language explanation of what happens next.
 - Surface deadline, rental fee, location, and rules before the merchant applies.
