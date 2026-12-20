@@ -1,16 +1,23 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { searchEvents } from '../services/searchEvents';
 import type { SearchCriteria } from '../types';
 import type { MarketEvent } from '@/features/events/types';
+import { useLocationStore } from '@/features/location/stores/locationStore';
 
 const initialCriteria: SearchCriteria = {
   query: '',
   category: 'All',
-  date: 'Any date',
+  dateRange: null,
+  datePreset: null,
 };
 
-export function useSearchEvents() {
-  const [criteria, setCriteria] = useState(initialCriteria);
+export function useSearchEvents(initialQuery = '') {
+  const selectedLocation = useLocationStore((state) => state.selectedLocation);
+  const hasHydratedLocation = useLocationStore((state) => state.hasHydrated);
+  const initialLocationResolved = useLocationStore((state) => state.initialLocationResolved);
+  const locationReady = hasHydratedLocation && initialLocationResolved;
+  const [criteria, setCriteria] = useState(() => ({ ...initialCriteria, query: initialQuery }));
+  const lastInitialQuery = useRef(initialQuery);
   const [items, setItems] = useState<MarketEvent[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [nextOffset, setNextOffset] = useState(0);
@@ -21,11 +28,12 @@ export function useSearchEvents() {
   const [pageError, setPageError] = useState(false);
 
   const loadFirstPage = useCallback(async () => {
+    if (!locationReady) return;
     setIsLoading(true);
     setError(false);
     setPageError(false);
     try {
-      const page = await searchEvents(criteria);
+      const page = await searchEvents(criteria, selectedLocation);
       setItems(page.items);
       setTotalCount(page.totalCount);
       setNextOffset(page.nextOffset);
@@ -39,11 +47,24 @@ export function useSearchEvents() {
     } finally {
       setIsLoading(false);
     }
-  }, [criteria]);
+  }, [criteria, locationReady, selectedLocation]);
 
   useEffect(() => {
-    void loadFirstPage();
-  }, [loadFirstPage]);
+    if (!locationReady) return;
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (!cancelled) void loadFirstPage();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [locationReady, loadFirstPage]);
+
+  useEffect(() => {
+    if (initialQuery === lastInitialQuery.current) return;
+    lastInitialQuery.current = initialQuery;
+    setCriteria((current) => ({ ...current, query: initialQuery }));
+  }, [initialQuery]);
 
   const loadMore = useCallback(
     async (retry = false) => {
@@ -51,7 +72,7 @@ export function useSearchEvents() {
       setIsLoadingMore(true);
       setPageError(false);
       try {
-        const page = await searchEvents(criteria, nextOffset);
+        const page = await searchEvents(criteria, selectedLocation, nextOffset);
         setItems((current) => {
           const existingIds = new Set(current.map((event) => event.id));
           return [...current, ...page.items.filter((event) => !existingIds.has(event.id))];
@@ -64,7 +85,7 @@ export function useSearchEvents() {
         setIsLoadingMore(false);
       }
     },
-    [criteria, hasMore, isLoading, isLoadingMore, nextOffset, pageError],
+    [criteria, hasMore, isLoading, isLoadingMore, nextOffset, pageError, selectedLocation],
   );
 
   const retryNextPage = useCallback(() => void loadMore(true), [loadMore]);
@@ -79,6 +100,8 @@ export function useSearchEvents() {
 
   return {
     criteria,
+    selectedLocation,
+    hasHydratedLocation: locationReady,
     updateCriteria,
     clearFilters,
     items,

@@ -1,11 +1,17 @@
 import type { EventCategory, MarketEvent } from '@/features/events/types';
 
-export type SearchDateFilter = 'Any date' | 'This week' | 'This weekend';
+export type SearchDatePreset = 'Today' | 'Tomorrow' | 'This weekend' | 'Next 7 days';
+
+export type SearchDateRange = {
+  startDate: string;
+  endDate: string;
+};
 
 export type SearchCriteria = {
   query: string;
   category: EventCategory | 'All';
-  date: SearchDateFilter;
+  dateRange: SearchDateRange | null;
+  datePreset: SearchDatePreset | null;
 };
 
 export type SearchPage = {

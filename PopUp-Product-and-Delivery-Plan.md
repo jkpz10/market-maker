@@ -55,6 +55,7 @@ The MVP should support one complete workflow: an organizer publishes an event; a
 ### P0 - required for pilot
 
 **Accounts and profiles**
+
 - Sign up and sign in with Google.
 - Choose or add Merchant and Organizer roles.
 - Merchant profile: business name, description, category (food, drinks, non-food), contact details, and optional social link.
@@ -62,6 +63,8 @@ The MVP should support one complete workflow: an organizer publishes an event; a
 - Edit profile and sign out.
 
 **Event discovery and details**
+
+- Current Events carousel above Featured this week: show published, non-completed events in the selected city while `start_at <= now < end_at`; sort by soonest ending, hide when empty, and don't duplicate a current event in Featured this week.
 - Merchant Home: multiple events starting this week in Featured this week, followed by the first three upcoming published events in Coming up; paginate Coming up as the merchant scrolls.
 - Separate minimal Search screen with back-to-Home action, search, date/category filters, total result count, six initial results, and infinite pagination.
 - Save/unsave events for later; Saved is separate from My Events and does not reserve a place.
@@ -69,6 +72,7 @@ The MVP should support one complete workflow: an organizer publishes an event; a
 - Clear event lifecycle: draft, published, closed, completed, cancelled.
 
 **Merchant navigation and follow-through screens**
+
 - Bottom tabs: Home, Saved, My Events, Profile. Search opens as a separate screen from Home.
 - Event detail and application screens let a merchant review terms, submit a short application, and see confirmation.
 - My Events lists the merchant's applications/participation with readable status, next step, organizer message, and access to instructions, stall assignment, updates, and payment ledger when available.
@@ -76,6 +80,7 @@ The MVP should support one complete workflow: an organizer publishes an event; a
 - Lists include loading, empty, error/retry, refresh, and pagination states as applicable.
 
 **Applications**
+
 - Merchant applies to an event using their saved profile and a short fixed form.
 - Merchant can see own application status: submitted, accepted, waitlisted, on hold, declined, or withdrawn.
 - Organizer sees a private applicant list with category, application time, returning/new marker, participation history, and notes.
@@ -83,18 +88,21 @@ The MVP should support one complete workflow: an organizer publishes an event; a
 - Prevent duplicate active applications to the same event.
 
 **Stall plan**
+
 - Organizer uploads one event layout image (PNG/JPG/PDF previewed as an image in MVP).
 - Organizer creates stall records with label, location notes, and status (available, assigned, blocked).
 - Organizer assigns an accepted merchant to a stall.
 - Merchant sees their stall label and layout image with a visible marker or accompanying label. Interactive blueprint editing is later scope.
 
 **Rental payment tracking**
+
 - Organizer records amount due, installment amount, date, payment method/reference, and optional note.
 - Show total due, amount recorded, and remaining balance to merchant and organizer.
 - Payment status is derived: unpaid, partial, paid, or refunded/adjusted (adjustments require an audit reason).
 - MVP is a ledger/record of payments; no card processing, escrow, or automatic bank verification.
 
 **Event updates and activity history**
+
 - Organizer posts event updates; merchants with an application can view them.
 - Keep an activity timeline for application status, stall assignment, event updates, and payment record changes.
 - Realtime UI updates for relevant application, update, and payment changes while the app is open.
@@ -155,11 +163,46 @@ Use one-week or two-week iterations. At the start of each iteration, choose a sm
 ### Sprint 1 - merchant Home and Search screens
 
 - Build the merchant tab shell and Home screen using typed fixture data.
+- Add the Current Events carousel above Featured this week using published/application-closed fixtures in the selected pilot city; update visibility on schedule boundaries, screen focus, and app foreground.
 - Show multiple current-week events in Featured this week and three initial Coming up event cards.
 - Add the separate minimal Search screen with filters, result count, six initial results, and cursor-style infinite scrolling over fixtures.
 - Match event cards across Home and Search; add loading, empty, error/retry, refresh, and end-of-results states.
+- Add a foreground current-location lookup using the offline GeoNames Philippines catalog, a searchable region/city picker, and a persisted selected city shared by Discover and Search.
+- Add custom Search date ranges with timezone-aware Today, Tomorrow, This weekend, Next 7 days, and calendar selection.
 
-**Exit:** A merchant can browse, search, filter, and paginate a realistic event catalogue locally; no production event API is required for this screen-first prototype.
+**Exit:** A merchant can see markets happening now in their selected city, browse/search/filter/paginate the local event catalogue, and get clear list states; no production event API is required for this screen-first prototype.
+
+### Sprint 1 addition — location selection and date-range filtering
+
+Use the downloadable GeoNames Philippines country extract as an offline city catalog. Keep its attribution and download date with the generated JSON and provide a regeneration script so the same normalized records can seed Supabase later. GeoNames data is licensed CC BY 4.0 and is supplied as-is; treat it as prototype geography, not a guaranteed current government boundary register. On first launch, request foreground location permission and map coordinates to the nearest supported city on-device. Persist only the selected city; keep Cagayan de Oro as the fallback if permission is denied or no supported city is close.
+
+Represent each city with its GeoNames ID, name, region and province, coordinates, and IANA timezone. Store the confirmed city in a persisted Zustand store backed by AsyncStorage. Filter Current Events, Featured this week, Coming up, and Search Results by the same city ID. Do not call an external location API at runtime or persist raw GPS coordinates.
+
+Search stores its optional date filter as inclusive date-only start/end values. Convert them to local-midnight instants in the selected city's timezone, query using `[startInclusive, endExclusive)`, and match events that overlap the interval. Keep the submitted query and category when the date range is cleared. Exclude expired events; active events can match if their scheduled interval overlaps the range. “This weekend” means Saturday and Sunday in the selected city’s timezone.
+
+The Sprint 1 addition is estimated at 13 points (location selection 8; date range 5), taking the proposed sprint scope from 13 to 26 points. Capacity is still unset, so the 15% buffer and sprint commitment need a capacity check during review.
+
+### Current Events architecture — Supabase integration follow-up
+
+Sprint 1 uses a thin fixture-backed slice that filters the existing event collection using one captured `now` value and the selected city. Reuse `FeaturedEventCard` and its horizontal carousel layout; render Current Events immediately above Featured this week and remove active event IDs from Featured while they are current.
+
+For the frontend slice, use one timer for the next event start/end boundary, cancel it when Discover loses focus or the app backgrounds, and recalculate on screen focus and `AppState` returning to active. Do not poll. For Supabase integration, use `timestamptz` instants and a venue IANA timezone; query active events by selected city and visibility/lifecycle using database time (a small `pg_graphql`-exposed SQL function is preferred for a single authoritative clock). Use a location/status/time index. A focused Realtime subscription may invalidate the current-events query when an organizer changes an eligible event's schedule, city, or status; time-boundary timers remain necessary because clock passage does not emit database changes.
+
+Store event starts and ends as absolute instants. Combine organizer-entered local date/time with the venue's IANA timezone when saving, compare timestamps as instants, and display event times in the venue timezone. Resolve the merchant's initial city from foreground GPS against the offline GeoNames catalog; preserve a manual city choice and fall back to Cagayan de Oro when location access or matching fails.
+
+Sort current events by soonest ending, then stable event ID. Current Events takes precedence over Featured this week to prevent duplicate cards. Hide Current Events when its filtered set is empty.
+
+The Sprint 1 implementation tasks are:
+
+1. Add city and venue timezone fields to typed events and fixture data. (frontend)
+2. Add pure eligibility, location, sort, and de-duplication helpers with injected `now`. (frontend/QA)
+3. Add the Current Events carousel using `FeaturedEventCard`. (frontend)
+4. Add focus/foreground rechecks and one cancellable next-boundary timer. (frontend)
+5. Verify timezone, boundary, location, lifecycle, empty, and duplicate scenarios. (QA)
+
+For later Supabase integration, use `timestamptz` instants and a venue IANA timezone; query active events by selected city and visibility/lifecycle using database time (a small `pg_graphql`-exposed SQL function is preferred for a single authoritative clock). Add a location/status/time index. A focused Realtime subscription may invalidate the current-events query when an organizer changes an eligible event's schedule, city, or status; time-boundary timers remain necessary because clock passage does not emit database changes.
+
+Combine organizer-entered local date/time with the venue's IANA timezone when saving, compare timestamps as instants, and display event times in the venue timezone. In future Supabase work, use a normalized locations table seeded from the same offline GeoNames catalog and filter by location ID before pagination. The story and Given/When/Then acceptance criteria are in `docs/MVP-Agile-Tracker.md`.
 
 ### Sprint 2 - event details and application screens
 
@@ -242,7 +285,7 @@ Use PostgreSQL tables and foreign keys. Supabase Auth owns login identities; pub
 - `merchant_profiles`: owner user ID, business name, category, description, contact, optional social link.
 - `saved_events`: merchant profile, event, and saved timestamp; unique merchant/event pair and owner-only RLS.
 - `organizer_profiles`: owner user ID, organizer name, contact.
-- `events`: organizer profile, title/description, venue/address, start/end/deadline, accepted categories, capacity, fee/currency, rules/instructions, cover/layout storage path, lifecycle, timestamps.
+- `events`: organizer profile, title/description, venue/address, city/location, start/end/deadline (`timestamptz`), venue IANA timezone, accepted categories, capacity, fee/currency, rules/instructions, cover/layout storage path, lifecycle, timestamps. Index `(city, status, start_at, end_at)` for location-scoped discovery; use an end-time-leading partial index if query plans show it benefits the active-event predicate.
 - `applications`: event, merchant profile, status, merchant-visible message, timestamps. Enforce a unique event/merchant pair.
 - `application_notes`: application, organizer-only note, author, timestamp; RLS allows only the event owner.
 - `stalls`: event, label, location note, status; unique event/label.

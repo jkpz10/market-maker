@@ -1,15 +1,26 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import type { ComponentRef } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Keyboard,
   Pressable,
   RefreshControl,
   StatusBar,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { router } from 'expo-router';
-import { CalendarDays, Heart, House, MapPin, Search, UserRound } from 'lucide-react-native';
+import {
+  ArrowRight,
+  CalendarDays,
+  Heart,
+  House,
+  MapPin,
+  Search,
+  UserRound,
+} from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { LucideIcon } from 'lucide-react-native';
 import { AppIcon } from '@/components/ui/AppIcon';
@@ -29,6 +40,7 @@ type TabLabel = (typeof tabs)[number]['label'];
 
 export function DiscoverScreen() {
   const {
+    currentEvents,
     featuredEvents,
     visibleEvents,
     upcomingEvents,
@@ -40,15 +52,26 @@ export function DiscoverScreen() {
     loadMore,
     retry,
     refresh,
+    selectedLocation,
   } = useDiscoverEvents();
   const [activeTab, setActiveTab] = useState<TabLabel>('Discover');
+  const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef<ComponentRef<typeof TextInput>>(null);
+
+  function submitSearch() {
+    const query = searchQuery.trim();
+    if (!query) return;
+    searchInputRef.current?.blur();
+    Keyboard.dismiss();
+    router.push({ pathname: '/search', params: { query } });
+  }
 
   const listHeader = (
     <View className="px-[22px] pt-3">
       <View className="flex-row items-start justify-between">
         <View>
           <Text className="text-[10px] font-bold tracking-widest text-secondary">
-            LOCAL POP-UPS · CAGAYAN DE ORO
+            LOCAL POP-UPS · {selectedLocation.city.toLocaleUpperCase()}
           </Text>
           <Text className="mt-2.5 text-[33px] font-bold leading-[37px] tracking-tight text-black">
             Find your next{'\n'}pop-up.
@@ -66,23 +89,61 @@ export function DiscoverScreen() {
         <View className="mr-1.5">
           <AppIcon icon={MapPin} size={16} />
         </View>
-        <Text className="text-[13px] font-medium text-secondary">Cagayan de Oro</Text>
-        <Pressable className="ml-2 min-h-11 justify-center">
+        <Text className="text-[13px] font-medium text-secondary">
+          {selectedLocation.city}, {selectedLocation.country}
+        </Text>
+        <Pressable
+          onPress={() => router.push('/location')}
+          className="ml-2 min-h-11 justify-center"
+          accessibilityRole="button"
+          accessibilityLabel="Change city"
+        >
           <Text className="text-xs font-bold text-black">Change</Text>
         </Pressable>
       </View>
-      <Pressable
-        onPress={() => router.push('/search')}
-        className="h-[52px] flex-row items-center rounded-[15px] border border-line bg-white px-4"
-        accessibilityRole="button"
-        accessibilityLabel="Search events or locations"
-      >
+      <View className="h-[52px] flex-row items-center rounded-[15px] border border-line bg-white pl-4 pr-2">
         <View className="mr-2">
           <AppIcon icon={Search} size={19} />
         </View>
-        <Text className="flex-1 text-[13px] text-muted">Search events or locations</Text>
-        <Text className="text-xs font-bold text-black">Search</Text>
-      </Pressable>
+        <TextInput
+          ref={searchInputRef}
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          onSubmitEditing={submitSearch}
+          placeholder="Events, organizers, locations"
+          placeholderTextColor={colors.muted}
+          className="h-full flex-1 text-[13px] text-black"
+          returnKeyType="search"
+          accessibilityLabel="Search events, organizers, or locations"
+        />
+        <Pressable
+          onPress={submitSearch}
+          className="min-h-11 min-w-11 items-center justify-center"
+          accessibilityRole="button"
+          accessibilityLabel="Submit search"
+        >
+          <AppIcon icon={ArrowRight} size={19} color={colors.black} />
+        </Pressable>
+      </View>
+      {currentEvents.length > 0 && (
+        <View className="mt-[27px]">
+          <Text className="text-lg font-bold tracking-tight text-black">Current Events</Text>
+          <FlatList
+            horizontal
+            data={currentEvents}
+            keyExtractor={(event) => event.id}
+            renderItem={({ item }) => (
+              <FeaturedEventCard
+                event={item}
+                saved={saved.includes(item.id)}
+                onToggleSaved={() => toggleSaved(item.id)}
+              />
+            )}
+            showsHorizontalScrollIndicator={false}
+            contentContainerClassName="pb-1 pt-3.5"
+          />
+        </View>
+      )}
       {featuredEvents.length > 0 && (
         <View className="mt-[27px]">
           <Text className="text-lg font-bold tracking-tight text-black">Featured this week</Text>
@@ -187,12 +248,15 @@ export function DiscoverScreen() {
       <FlatList
         data={visibleEvents}
         keyExtractor={(event) => event.id}
+        keyboardShouldPersistTaps="handled"
         renderItem={({ item }) => (
-          <EventCard
-            event={item}
-            saved={saved.includes(item.id)}
-            onToggleSaved={() => toggleSaved(item.id)}
-          />
+          <View className="px-[22px]">
+            <EventCard
+              event={item}
+              saved={saved.includes(item.id)}
+              onToggleSaved={() => toggleSaved(item.id)}
+            />
+          </View>
         )}
         ListHeaderComponent={listHeader}
         ListEmptyComponent={

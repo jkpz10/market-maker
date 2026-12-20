@@ -1,6 +1,6 @@
 export type EventCategory = 'Food' | 'Drinks' | 'Non-food';
 export type EventFilter = 'All' | EventCategory;
-export type EventStatus = 'published' | 'draft' | 'closed' | 'cancelled';
+export type EventStatus = 'published' | 'draft' | 'closed' | 'completed' | 'cancelled';
 
 export type MarketEvent = {
   id: string;
@@ -9,6 +9,9 @@ export type MarketEvent = {
   startAt: string;
   endAt: string;
   place: string;
+  locationId: string;
+  city: string;
+  timeZone: string;
   fee: string;
   categories: EventCategory[];
   accent: string;

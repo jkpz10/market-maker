@@ -6,10 +6,12 @@ import type { MarketEvent } from '../types';
 
 type Props = { event: MarketEvent; saved: boolean; onToggleSaved: () => void };
 
-const rangeFormatter = new Intl.DateTimeFormat('en-PH', { month: 'short', day: 'numeric' });
-
 export function FeaturedEventCard({ event, saved, onToggleSaved }: Props) {
-  const date = rangeFormatter.format(new Date(event.startAt));
+  const date = new Intl.DateTimeFormat('en-PH', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: event.timeZone,
+  }).format(new Date(event.startAt));
   return (
     <View className="mr-3 w-[310px] overflow-hidden rounded-[19px] border border-line bg-white">
       <View
@@ -29,7 +31,7 @@ export function FeaturedEventCard({ event, saved, onToggleSaved }: Props) {
             {event.title}
           </Text>
           <Text className="mt-2 text-[9px] font-bold tracking-widest text-secondary">
-            {date.toUpperCase()} · CAGAYAN DE ORO
+            {date.toUpperCase()} · {event.city.toUpperCase()}
           </Text>
         </View>
         <View className="absolute bottom-4 right-4 h-[45px] w-[45px] items-center justify-center rounded-full bg-white">
