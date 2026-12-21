@@ -5,7 +5,7 @@ Sprint 1 shipped. Preserve its [historical board and acceptance criteria](#sprin
 ## Planning rules
 
 - S1.5A–C share one navigation sprint. S02 through S26 identify the weekly stories for Sprints 2 through 26. Each story states the sprint goal. All start in **Backlog** with owner **unassigned** and no known blockers beyond listed prerequisites. Assign an owner and record new blockers with unblocking actions before commitment.
-- Each week allows 17 hours for delivery, QA and review plus 3 hours of buffer (15% of 20 hours). Points are initial Fibonacci estimates. Reforecast after S02 and S03 using actual delivery. Split stories above eight points or beyond capacity before commitment.
+- Each week allows 17 hours for delivery, QA and review plus 3 hours of buffer (15% of 20 hours). Points are initial Fibonacci estimates. App Store compliance stories are additional Must-priority slices assigned to their related milestones. Reforecast before Ready, scheduling additional weeks as needed. Reforecast after S02 and S03 using actual delivery. Split stories above eight points or beyond capacity before commitment.
 - Sprint 1.5 and S02–S17 use one typed mock service, stable IDs, fake documents, switchable identities, controlled time and simulated failures. Test with overlapping Cagayan de Oro markets, separate hosts and repeat stall labels. Keep shipped discovery routes intact.
 - S18–S26 repeat the relevant checks against Supabase. Each live slice includes migrations, typed pg_graphql operations, RLS denial tests and device checks. Keep mock and live evidence separate. Follow [Git Flow](GIT_FLOW.md) and record review, tests, deployment to the target environment and verified criteria before Done.
 
@@ -35,6 +35,7 @@ As an attendee, I want to resume my chosen action after mock sign-in so that I c
 - **Given** a pending sign-in, **When** I cancel, **Then** I return to the same event without changes.
 - **Given** a bookmark, **When** I reopen it from Saved and remove it, **Then** the card and details agree and no application exists.
 - **Given** a second account, **When** I sign out and switch users, **Then** the previous list and private history are inaccessible even with Back.
+- **Given** mock Profile settings, **When** I open privacy, support or Delete account, **Then** the intended flow is available with simulated confirmation and cancellation.
 
 ### S1.5C — Merchant workspace
 
@@ -104,6 +105,7 @@ As an organizer, I want to preview and publish after verification so that mercha
 - **Given** a pending profile, **When** I request review, **Then** the draft remains editable and publishing stays blocked.
 - **Given** a verified profile, **When** I publish a previewed draft, **Then** only the selected event becomes visible.
 - **Given** a failed publish, **When** I retry, **Then** the draft produces one listing.
+- **Given** a mock objectionable listing or report, **When** I use the safety controls, **Then** publication is held or a simulated report reaches the authorized reviewer.
 
 ### S05 — Venue plan
 
@@ -217,6 +219,7 @@ As a merchant, I want to reply beneath announcements so that my questions keep t
 - **Given** two posts, **When** I reply to one, **Then** the reply appears only under that post.
 - **Given** an unread reply, **When** I open the thread, **Then** my unread count updates independently.
 - **Given** a nonparticipant, **When** they open a thread link, **Then** reading and replying are blocked.
+- **Given** an abusive mock reply, **When** I report it or block the author, **Then** I see confirmation and the simulated safety state is applied.
 
 ### S16 — Brand showcase
 
@@ -227,6 +230,7 @@ As an attendee, I want to browse participating businesses so that I can plan wha
 - **Given** a listed brand, **When** I open its profile, **Then** I see public menu, work samples and social links.
 - **Given** a merchant with private records, **When** I browse public details, **Then** permits, private contacts and payments are absent.
 - **Given** a missing photo, **When** I view the brand, **Then** a placeholder keeps the listing legible.
+- **Given** inappropriate mock portfolio content, **When** I report it, **Then** the correct portfolio item is identified and a simulated report is confirmed.
 
 ### S17 — Saved visits
 
@@ -303,6 +307,7 @@ As an organizer, I want to reconcile verified transfers reliably so that the ros
 - **Given** a cancelled invitation, **When** a transfer is reported, **Then** manual review replaces automatic confirmation.
 - **Given** a merchant session, **When** it tries to verify a payment, **Then** the database refuses.
 - **Given** a correction, **When** both parties reload, **Then** balances match the corrected ledger.
+- **Given** an invited merchant, **When** they view rental payment details, **Then** the actual stall fee, direct payment instructions and organizer-verified status are accurately described.
 
 ### S24 — Live stalls
 
@@ -334,9 +339,94 @@ As an attendee, I want to open public portfolios and saved visits on another dev
 - **Given** a public portfolio query, **When** it requests private application fields, **Then** no private data returns.
 - **Given** the shipped Sprint 1 scenarios, **When** I repeat them on iOS and Android, **Then** city, date, active events, search, pagination and error states still pass.
 
+## App Store compliance stories
+
+All stories below are Must priority, Backlog, unassigned. The points are initial estimates, additional to the baseline stories. Extend the prior deletion and moderation policies whenever subsequent schemas introduce new data or content. Use the mock acceptance checks in the related frontend sprint to review these interactions before connecting real services.
+
+### S18A — Sign in with Apple (Sprint 18)
+
+**Must · 3 points** · Depends on S18
+
+As an iOS user, I want an equivalent private sign-in option so that I can choose how I establish my account.
+
+- **Given** Google sign-in is available, **When** I open sign-in on iOS, **Then** Sign in with Apple is also available with equivalent access.
+- **Given** Apple's private email option, **When** I sign in and relaunch, **Then** my account and roles restore securely with the selected email and no accidental duplicate account.
+- **Given** a cancelled or failed sign-in, **When** I return, **Then** I can retry or browse as a guest without losing my intended action.
+
+### S18B — Account deletion and privacy (Sprint 18)
+
+**Must · 5 points** · Depends on S1.5B, S18A
+
+As an account holder, I want to delete my account from Profile so that I can control my personal data.
+
+- **Given** Profile settings, **When** I choose Delete account, **Then** I can review consequences, retention exceptions and confirm or cancel without contacting support.
+- **Given** confirmed deletion, **When** the trusted deletion flow runs, **Then** it revokes sessions and applicable Apple authorization, removes associated personal data, and clears local private caches. If processing is asynchronous, explain the timeframe and confirm completion.
+- **Given** a deleted account or repeat deletion request, **When** the old session or retry attempts access, **Then** private access is denied and the deletion remains consistent.
+- **Given** a guest or signed-in user, **When** they open privacy or support information, **Then** accessible links explain data use and provide a working contact.
+
+### S19A — Listing safety and moderation (Sprint 19)
+
+**Must · 8 points** · Depends on S04, S19
+
+As a marketplace user, I want to report abusive content and block abusive accounts so that I can safely browse markets.
+
+- **Given** a listing containing objectionable material, **When** publication is attempted, **Then** filtering prevents publication or holds it for authorized review.
+- **Given** an offensive listing, **When** I report it, **Then** the correct content enters a restricted queue and I receive confirmation without publicly exposing my identity.
+- **Given** an abusive account, **When** I block it, **Then** the block persists and prevents unwanted interactions in the applicable surfaces.
+- **Given** a report in the queue, **When** an authorized reviewer investigates, **Then** they can remove content or suspend accounts, document the decision and respond within the documented moderation response target. Removed content disappears from public discovery.
+- **Given** an ordinary account or guest, **When** they attempt to access confidential reports or moderation controls, **Then** access is denied and published support contact information remains accessible.
+
+### S21A — Permit privacy and retention (Sprint 21)
+
+**Must · 3 points** · Depends on S21, S18B
+
+As a merchant, I want to understand and control how my documents are handled so that I can apply safely.
+
+- **Given** a permit upload, **When** I review the collection notice, **Then** it explains purpose, recipients, retention and how to request deletion; optional data and unrelated permissions remain optional.
+- **Given** a private file or expired access link, **When** an unrelated account attempts access, **Then** the server denies the request.
+- **Given** a deletion or retention deadline, **When** cleanup runs, **Then** expired data and files are removed under the documented retention policy, with only legally required data retained and protected.
+
+### S25A — Thread reporting and blocking (Sprint 25)
+
+**Must · 5 points** · Depends on S15, S19A, S25
+
+As an event participant, I want to control abusive interactions in event threads.
+
+- **Given** an offensive announcement or reply, **When** a user submits it, **Then** the content filter rejects it or holds it from publication.
+- **Given** an abusive post or reply, **When** a participant reports it, **Then** a private moderation case references the correct event and content.
+- **Given** a blocked or suspended account, **When** it attempts an abusive interaction or retries from another device, **Then** the applicable server-side restriction holds.
+- **Given** a removed reply or withdrawn participant, **When** clients refresh or reconnect, **Then** removed or unauthorized content is unavailable and other events remain isolated.
+
+### S26A — Public portfolio safety and deletion regression (Sprint 26)
+
+**Must · 3 points** · Depends on S16, S19A, S21A, S25A, S26
+
+As an attendee or account holder, I want safe public portfolios and a complete account deletion process.
+
+- **Given** a portfolio image, text or link, **When** it is published or reported, **Then** the shared filtering, reporting, blocking and moderation controls apply.
+- **Given** deletion for an attendee, merchant or organizer, **When** processing completes, **Then** associated profiles, saves, user-generated content, files and other personal data are removed, subject to documented lawful retention, and private access fails.
+- **Given** a blocked user or removed portfolio, **When** a second device refreshes the listing, **Then** it respects the moderation and block state.
+
 ## Trial and store readiness
 
-After S26, budget separate weeks for a two-market trial, fixes and store readiness. Measure application completion, organizer time and cross-event mistakes against the PRD. Require owner approval before store submission.
+After S26 and the compliance stories, budget separate weeks for the following Must-priority milestones. Estimates and ownership are assigned before Ready using pilot and build evidence. Preserve the 17-hour delivery allowance and three-hour buffer.
+
+### R01 — Pilot and stabilization
+
+- **Given** one verified organizer running two overlapping real markets, **When** the pilot finishes, **Then** record the PRD measures and resolve release-blocking defects, including any duplicate booking or cross-event disclosure.
+- **Given** production-like TestFlight and Google Play internal builds, **When** the complete role journeys and denied permissions are exercised on supported devices, **Then** guest discovery, authentication, deletion, safe content interactions, payments, accessibility and Sprint 1 regressions pass.
+
+### R02 — App Store readiness
+
+- **Given** the final signed iOS build, **When** it is checked against Apple's current submission requirements, **Then** the SDK, signing, privacy manifests and required reason APIs satisfy the applicable requirements.
+- **Given** release metadata, **When** reviewed against the actual build and third-party data practices, **Then** app privacy disclosures, public privacy policy, support URL, age rating, screenshots and app information are complete and accurate.
+- **Given** the reviewer accounts and production backend, **When** a reviewer follows the supplied notes, **Then** guest, attendee, merchant and verified organizer flows are accessible, with real-world rental payment and moderation behavior explained.
+- **Given** the release candidate, **When** the device, security and App Review checklist is reviewed, **Then** all blocking items are resolved and evidence is available for owner approval.
+
+### R03 — App Store submission and review
+
+- **Given** owner approval and the validated candidate, **When** submission is authorized, **Then** submit the correct build and metadata to App Review and preserve reviewer access.
+- **Given** reviewer feedback, **When** remediation is needed, **Then** track the issue, verify the fix and obtain any required owner approval for resubmission. Mark the release complete only after Apple approves it and the owner authorizes publication.
 
 ## Ready checklist
 
