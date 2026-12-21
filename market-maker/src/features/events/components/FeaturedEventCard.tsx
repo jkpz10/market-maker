@@ -2,24 +2,36 @@ import { Pressable, Text, View } from 'react-native';
 import { Heart } from 'lucide-react-native';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { colors } from '@/constants/theme';
+import type { MarketEvent } from '../types';
 
-type Props = { saved: boolean; onToggleSaved: () => void };
+type Props = { event: MarketEvent; saved: boolean; onToggleSaved: () => void };
 
-export function FeaturedEventCard({ saved, onToggleSaved }: Props) {
+export function FeaturedEventCard({ event, saved, onToggleSaved }: Props) {
+  const date = new Intl.DateTimeFormat('en-PH', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: event.timeZone,
+  }).format(new Date(event.startAt));
   return (
-    <View className="mt-3.5 overflow-hidden rounded-[19px] border border-line bg-white">
-      <View className="h-[170px] justify-center overflow-hidden bg-[#E7DFFF]">
-        <View className="absolute -right-5 -top-7 h-[148px] w-[148px] rounded-full bg-[#FFD76A]" />
+    <View className="mr-3 w-[310px] overflow-hidden rounded-[19px] border border-line bg-white">
+      <View
+        className="h-[150px] justify-center overflow-hidden"
+        style={{ backgroundColor: event.accent }}
+      >
+        <View className="absolute -right-5 -top-7 h-[148px] w-[148px] rounded-full bg-white/60" />
         <View className="absolute -bottom-[88px] right-[35px] h-[145px] w-40 rounded-t-full bg-[#FFB98D]" />
         <View className="ml-5">
           <Text className="text-[9px] font-extrabold tracking-widest text-secondary">
-            HABI COLLECTIVE PRESENTS
+            {event.organizer.toUpperCase()} PRESENTS
           </Text>
-          <Text className="mt-2 text-[27px] font-bold leading-[29px] tracking-tight text-black">
-            A weekend{'\n'}made local.
+          <Text
+            className="mt-2 text-[25px] font-bold leading-[28px] tracking-tight text-black"
+            numberOfLines={2}
+          >
+            {event.title}
           </Text>
           <Text className="mt-2 text-[9px] font-bold tracking-widest text-secondary">
-            JANUARY 09 — 10 · CENTRIO
+            {date.toUpperCase()} · {event.city.toUpperCase()}
           </Text>
         </View>
         <View className="absolute bottom-4 right-4 h-[45px] w-[45px] items-center justify-center rounded-full bg-white">
@@ -31,8 +43,10 @@ export function FeaturedEventCard({ saved, onToggleSaved }: Props) {
       <View className="px-4 py-3">
         <View className="flex-row items-center">
           <View className="flex-1">
-            <Text className="text-[15px] font-bold text-black">The Weekend Market</Text>
-            <Text className="mt-1 text-[11px] text-secondary">Centrio Ayala Mall · Jan 09–10</Text>
+            <Text className="text-[15px] font-bold text-black" numberOfLines={1}>
+              {event.title}
+            </Text>
+            <Text className="mt-1 text-[11px] text-secondary">{event.place}</Text>
           </View>
           <Pressable
             onPress={onToggleSaved}
@@ -49,11 +63,8 @@ export function FeaturedEventCard({ saved, onToggleSaved }: Props) {
           </Pressable>
         </View>
         <View className="mt-3 flex-row items-center justify-between border-t border-line pt-2.5">
-          <View className="flex-row items-center">
-            <View className="mr-1 h-1.5 w-1.5 rounded-full bg-secondary" />
-            <Text className="text-[10px] font-bold text-secondary">Applications open</Text>
-          </View>
-          <Text className="text-[11px] font-bold text-black">from ₱1,500</Text>
+          <Text className="text-[10px] font-bold text-secondary">{event.tag}</Text>
+          <Text className="text-[11px] font-bold text-black">{event.fee}</Text>
         </View>
       </View>
     </View>

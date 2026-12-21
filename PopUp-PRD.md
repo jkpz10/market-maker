@@ -64,6 +64,7 @@ One account may have both roles. Role selection enables relevant app areas; it d
 - Users can edit their profiles and sign out.
 
 **Acceptance criteria**
+
 - A new user can sign in and complete the relevant profile.
 - A user's role does not allow access to records they do not own or participate in.
 - Authentication remains valid across app relaunches using the Supabase client session storage/refresh flow.
@@ -71,12 +72,14 @@ One account may have both roles. Role selection enables relevant app areas; it d
 ### 5.2 Event creation and publishing
 
 Organizer event fields:
+
 - Name, description, venue name/address, date, start/end time, application deadline.
 - Accepted merchant categories, maximum capacity, rental fee, setup instructions, and rules.
 - Optional cover image and one layout image.
 - Lifecycle: `draft`, `published`, `closed`, `completed`, `cancelled`.
 
 Requirements:
+
 - Organizers can create and edit drafts, publish, close applications, and cancel an event.
 - Only published, non-cancelled events appear in merchant discovery.
 - The event detail screen clearly displays fee, deadline, location, rules, and current application status for the signed-in merchant.
@@ -84,15 +87,22 @@ Requirements:
 
 ### 5.3 Event discovery
 
+- Add a **Current Events** horizontal carousel immediately above **Featured this week** on Home. Show only publicly visible events in the merchant's selected location whose scheduled interval contains the current instant (`start_at <= now < end_at`). This includes single-day and multi-day events. Hide the section when there are no matches.
+- On first launch, request foreground location permission and resolve the nearest supported Philippines city from the bundled GeoNames catalog on-device. Persist only the selected city. If access is denied or no city is nearby, use Cagayan de Oro as the fallback until the merchant chooses another city.
+- Let merchants change location through a searchable Country → Region → City picker. Require a city before confirmation; changing a region clears the city. Apply the same selected city to all Discover sections and Search Results.
 - The merchant Home screen has a **Featured this week** section that can show multiple events in a horizontal carousel. For MVP, feature events whose start date falls in the current week; this is an organic date-based section, not paid placement. Hide it when there are no matches.
 - The **Coming up** section shows the first three upcoming, published events sorted by date. Fetch the next page as the merchant reaches the end of the list; stop when the server reports no more results.
-- Search opens a separate, minimal screen with a back action to Home, a search field, and filters for event date and accepted merchant category. Show the total matching result count and six results on the first page; fetch more as the merchant scrolls when additional results exist.
+- Search opens a separate, minimal screen with a back action to Home, a search field, and filters for a custom date range and accepted merchant category. Include Today, Tomorrow, This weekend, and Next 7 days quick choices. Apply date boundaries in the selected city's timezone, include events overlapping any part of the range, and exclude expired events. Show the total matching result count and six results on the first page; fetch more as the merchant scrolls when additional results exist.
 - Home, search, saved, and related lists use the same event card: cover/bright placeholder, name, date, location, rental fee, category, and a save control. Do not show public counts of submitted/accepted merchants in MVP. These can create misleading expectations and add privacy/competition questions.
 - Event details show organizer name, full date/time and venue, fee, accepted categories, rules, setup instructions, application deadline, and the current merchant's application state and primary action.
 - A merchant can save or unsave an event for later. Saving is separate from applying and does not reserve a place.
 - Discovery, search, saved-event, and event-detail screens must have loading, empty, error/retry, and pull-to-refresh states where applicable. Pagination must prevent duplicate cards and expose a retry if loading another page fails.
 
 **Acceptance criteria**
+
+- Given published or application-closed events are scheduled in the selected location, when an event's start instant is reached, then it appears in Current Events and is ordered by soonest end time.
+- Given an event appears in Current Events, when its end instant is reached, then it disappears; upcoming, expired, cancelled, completed, draft, and unpublished events never appear there. Current Events takes precedence over Featured this week so one event is not shown twice.
+- Given Discover remains open across a start or end boundary, when the next scheduled boundary passes, then Current Events updates without manual refresh; returning to Discover or bringing the app to the foreground also rechecks eligibility.
 - Given published events exist, when a merchant opens Home, then the screen shows multiple events starting this week in Featured this week and up to three chronologically sorted events in Coming up.
 - Given more upcoming events exist, when the merchant reaches the end of the current Coming up page, then the next page loads without duplicating events; when no more exist, pagination stops.
 - Given a search/filter is submitted, when matching events exist, then the separate results screen shows the total result count and up to six initial cards, with more fetched on scroll.
@@ -111,6 +121,7 @@ Requirements:
 - Once accepted, the merchant sees event instructions and their assigned stall when available.
 
 **Acceptance criteria**
+
 - Each application belongs to exactly one event and one merchant profile.
 - An organizer cannot review applications for another organizer's event.
 - Status changes record the actor and timestamp.
@@ -251,6 +262,23 @@ created_at          timestamptz
 updated_at          timestamptz
 ```
 
+### `locations`
+
+```text
+id                   text primary key       -- e.g. geonames:1721080
+geonames_id          bigint unique
+parent_id            text references locations(id) nullable
+country_code         char(2)
+admin_level          smallint               -- region or city in the Philippines-first catalog
+name                 text
+region_code          text nullable
+province_name        text nullable
+latitude             double precision
+longitude            double precision
+time_zone            text                   -- IANA timezone
+source_updated_at    date
+```
+
 ### `events`
 
 ```text
@@ -262,6 +290,8 @@ venue_name             text
 address                text
 start_at               timestamptz
 end_at                 timestamptz
+time_zone              text (IANA zone, e.g. Asia/Manila)
+city_location_id       text references locations(id)
 application_deadline   timestamptz
 capacity               integer nullable
 rental_fee_minor       integer
@@ -276,6 +306,8 @@ updated_at              timestamptz
 ```
 
 Accepted categories can live in an `event_categories(event_id, category)` join table, with a unique pair constraint.
+
+The frontend prototype ships a compact GeoNames Philippines catalog for offline selection and GPS-to-city matching. For Supabase, seed normalized `locations` records from that same generated catalog and retain its GeoNames IDs, source/update date, and attribution. Do not persist raw GPS coordinates. GeoNames data is CC BY 4.0 and provided as-is, so validate geographic coverage before relying on it for production decisions.
 
 ### `applications`
 
@@ -417,14 +449,14 @@ The pilot succeeds if users can replace part of their current process and want t
 
 ## 11. Risks and mitigations
 
-| Risk | MVP response |
-|---|---|
-| Organizers keep treating chat/spreadsheets as the source of truth | Pilot with one event and agree which updates/statuses must be maintained in PopUp |
-| Merchants do not want another account | Make discovery public where possible; require sign-in only to apply or view private status |
-| Payment records are mistaken for confirmed payments | Label entries as organizer-recorded; do not process money or claim independent verification |
-| Organizer notes or payment details leak | Enforce RLS policies and test access using separate merchant/organizer accounts |
-| Stall plans are hard to understand on a small phone | Start with static layout plus an explicit stall label and location note |
-| Google sign-in setup delays mobile work | Configure bundle/package IDs and development builds early; keep auth behind a small app interface |
+| Risk                                                              | MVP response                                                                                      |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Organizers keep treating chat/spreadsheets as the source of truth | Pilot with one event and agree which updates/statuses must be maintained in PopUp                 |
+| Merchants do not want another account                             | Make discovery public where possible; require sign-in only to apply or view private status        |
+| Payment records are mistaken for confirmed payments               | Label entries as organizer-recorded; do not process money or claim independent verification       |
+| Organizer notes or payment details leak                           | Enforce RLS policies and test access using separate merchant/organizer accounts                   |
+| Stall plans are hard to understand on a small phone               | Start with static layout plus an explicit stall label and location note                           |
+| Google sign-in setup delays mobile work                           | Configure bundle/package IDs and development builds early; keep auth behind a small app interface |
 
 ## 12. Explicit cuts to keep the product simple
 
