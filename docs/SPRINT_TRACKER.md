@@ -14,18 +14,21 @@ Use one row per feature slice. Keep feature work on its own `feature/<kebab-case
 | Sprint 1 (local review) | Search custom date ranges with timezone-aware presets                                          | `feature/merchant-discover-search`           | `.worktrees/merchant-discover-search`           | PR Open (develop) | Today, Tomorrow, This weekend, Next 7 days, and custom inclusive ranges use selected-city timezone boundaries; overlapping events match, expired events do not, and clearing dates preserves query/category/location.                                                              |
 | Foundation maintenance | Migrate project agent configuration to Codex | `feature/codex-agent-configuration` | `.worktrees/codex-agent-configuration` | PR Open (main) | Codex TOML config and PM agent parse successfully; sprint rules and Git Flow remain documented; legacy Cursor agent removed; Expo guidance retained. |
 | Foundation maintenance | Adopt updated full-stack mobile engineering guide | `feature/engineering-agent-guide` | `.worktrees/engineering-agent-guide` | PR Open (develop) | All 18 supplied sections are retained; the existing two-stage Git Flow, PM agent and Expo-specific instructions remain referenced. |
-| Product planning | [Organizer MVP roadmap · #11](https://github.com/jkpz10/market-maker/pull/11) | `feature/organizer-mvp-roadmap` | `.worktrees/organizer-mvp-roadmap` | PR Open (develop) | PRD, backlog, tracker and PM agent agree on invitation limits, verified downpayments and manual stall assignments. |
+| Product planning | [Organizer MVP roadmap · #11](https://github.com/jkpz10/market-maker/pull/11) | `feature/organizer-mvp-roadmap` | `.worktrees/organizer-mvp-roadmap` | PR Open (develop) | PRD, backlog, tracker and PM agent agree on Sprint 1.5 role navigation, Sprint 2 organizer priority, invitation limits, verified downpayments and manual stall assignments. |
 
 Sprint 1 shipped. Its rows above preserve the historical review labels. The roadmap below replaces the earlier Sprint 2–6 proposals. See the [approved scope](../PopUp-PRD.md) and [stories and checks](MVP-Agile-Tracker.md).
 
 ## Weekly forecast
 
-One week per goal, with 17 hours for delivery and review plus 3 hours for surprises. Reforecast after Sprints 2 and 3. Branches and paths below are planned names. Create them only when starting a Ready story. Device trials and store review follow separately.
+Sprint 1.5 is one additional week shared by three stories, followed by the organizer dashboard in Sprint 2. Forecast 17 mock weeks and 9 live weeks. One week per goal, with 17 hours for delivery and review plus 3 hours for surprises. Reforecast after Sprints 2 and 3. Branches and paths below are planned names. Create them only when starting a Ready story. Device trials and store review follow separately.
 
 ### Working screens with shared mock data
 
 | Sprint | Feature | Branch | Worktree Path | Status | Acceptance Criteria |
 |---|---|---|---|---|---|
+| Sprint 1.5 | S1.5A · guest discovery | `feature/guest-discovery` | `.worktrees/guest-discovery` | Backlog | Browse mock active, featured and upcoming markets, open details and return to filtered results. |
+| Sprint 1.5 | S1.5B · attendee saves | `feature/attendee-saves` | `.worktrees/attendee-saves` | Backlog | Resume Save after mock sign-in, synchronize hearts and isolate bookmarks on logout. |
+| Sprint 1.5 | S1.5C · merchant workspace | `feature/merchant-workspace` | `.worktrees/merchant-workspace` | Backlog | Switch roles, preview an opportunity and inspect only the current business's seeded applications. |
 | Sprint 2 | S02 · organizer dashboard | `feature/organizer-dashboard` | `.worktrees/organizer-dashboard` | Backlog | Switch between overlapping markets and filter tasks without mixing rosters. |
 | Sprint 3 | S03 · event drafts | `feature/event-drafts` | `.worktrees/event-drafts` | Backlog | Save or copy a draft without copying participants, payments or posts. Reject invalid dates. |
 | Sprint 4 | S04 · verified publishing | `feature/verified-publishing` | `.worktrees/verified-publishing` | Backlog | Only a verified organizer can publish. A failed publish preserves the draft. |

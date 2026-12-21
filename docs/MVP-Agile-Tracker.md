@@ -4,16 +4,68 @@ Sprint 1 shipped. Preserve its [historical board and acceptance criteria](#sprin
 
 ## Planning rules
 
-- S02 through S26 identify the weekly stories for Sprints 2 through 26. Each story states the sprint goal. All start in **Backlog** with owner **unassigned** and no known blockers beyond listed prerequisites. Assign an owner and record new blockers with unblocking actions before commitment.
+- S1.5A–C share one navigation sprint. S02 through S26 identify the weekly stories for Sprints 2 through 26. Each story states the sprint goal. All start in **Backlog** with owner **unassigned** and no known blockers beyond listed prerequisites. Assign an owner and record new blockers with unblocking actions before commitment.
 - Each week allows 17 hours for delivery, QA and review plus 3 hours of buffer (15% of 20 hours). Points are initial Fibonacci estimates. Reforecast after S02 and S03 using actual delivery. Split stories above eight points or beyond capacity before commitment.
-- S02–S17 use one typed mock service, stable IDs, fake documents, switchable identities, controlled time and simulated failures. Test with overlapping Cagayan de Oro markets, separate hosts and repeat stall labels. Keep shipped discovery routes intact.
+- Sprint 1.5 and S02–S17 use one typed mock service, stable IDs, fake documents, switchable identities, controlled time and simulated failures. Test with overlapping Cagayan de Oro markets, separate hosts and repeat stall labels. Keep shipped discovery routes intact.
 - S18–S26 repeat the relevant checks against Supabase. Each live slice includes migrations, typed pg_graphql operations, RLS denial tests and device checks. Keep mock and live evidence separate. Follow [Git Flow](GIT_FLOW.md) and record review, tests, deployment to the target environment and verified criteria before Done.
+
+## Sprint 1.5 — Navigation and role foundation
+
+**Goal.** Demonstrate guest discovery, attendee saves and merchant application status on the same mock events without leaking data across accounts. Use the [PRD walkthrough](../PopUp-PRD.md). One week, 8 estimated points, 17 planned hours including review and 3 hours reserved. The estimates assume existing Sprint 1 components. No live authentication, new organizer screens or real submissions.
+
+### S1.5A — Guest discovery
+
+**Must · 3 points** · Depends on Sprint 1
+
+As a guest, I want to explore local markets before signing in so that I can decide which ones interest me.
+
+- **Given** the Wednesday fixtures, **When** I open Discover, **Then** two active markets and two weekly features appear without repeating active cards in Featured.
+- **Given** seven future markets, **When** I scroll Coming Up and search their common organizer, **Then** the initial pages contain three and six respectively and load the remaining items once.
+- **Given** a filtered search, **When** I inspect an event and go back, **Then** my query, filters, city and position remain intact.
+- **Given** an active market, **When** I view details, **Then** registration is closed and public information remains visible.
+- **Given** a failed load, **When** I retry or change city, **Then** the current selection resolves to matching records or a clear empty view.
+
+### S1.5B — Attendee sign-in and saves
+
+**Must · 2 points** · Depends on S1.5A
+
+As an attendee, I want to resume my chosen action after mock sign-in so that I can save a visit without starting over.
+
+- **Given** a guest taps Save, **When** mock sign-in succeeds, **Then** the same event is saved once and attendee tabs show Discover, Saved and Profile.
+- **Given** a pending sign-in, **When** I cancel, **Then** I return to the same event without changes.
+- **Given** a bookmark, **When** I reopen it from Saved and remove it, **Then** the card and details agree and no application exists.
+- **Given** a second account, **When** I sign out and switch users, **Then** the previous list and private history are inaccessible even with Back.
+
+### S1.5C — Merchant workspace
+
+**Must · 3 points** · Depends on S1.5B
+
+As a merchant or supplier, I want to switch from personal browsing to my business so that I can preview opportunities and check my applications.
+
+- **Given** an attendee chooses Apply, **When** mock business setup completes, **Then** the event reopens at the preview without submission. If intake closed, the preview stays blocked.
+- **Given** a merchant workspace, **When** I open My Events, **Then** I see the seeded Friday application and next step while Sunday remains available for preview.
+- **Given** a dual-role account, **When** I restore the session, **Then** the last eligible workspace returns and saves remain separate from business applications.
+- **Given** a guest or attendee, **When** I follow a private application link or navigate back after switching, **Then** no merchant data appears and the app offers a safe return.
+
+### Candidate tasks
+
+| Story | Task | Skill | Depends on | Hours |
+|---|---|---|---|---:|
+| S1.5A | Seed the PRD examples and exclusion cases | frontend | Sprint 1 event helpers | 2 |
+| S1.5A | Connect guest navigation and public details to both lists | frontend | Fixtures | 2 |
+| S1.5A | Check pagination, clock changes, retry and Back | QA | Details | 1 |
+| S1.5B | Create mock identities, sign-in, return action and logout | frontend | Guest routes | 2 |
+| S1.5B | Share session bookmarks across cards and Saved | frontend | Mock identities | 2 |
+| S1.5B | Verify cancellation, isolation and empty saves | QA | Saved | 1 |
+| S1.5C | Add Profile, mock setup, switching and private route guards | frontend | Mock identities | 3 |
+| S1.5C | Connect application preview and seeded My Events status | frontend | Merchant workspace | 2 |
+| S1.5C | Review all three journeys on iOS and Android and record evidence | QA | All screens | 2 |
 
 ## Sprint 2 candidate tasks
 
 | Task | Skill | Depends on | Hours |
 | --- | --- | --- | ---: |
-| Seed two fictional markets, different rosters and failure modes | frontend | Sprint 1 event types | 3 |
+| Extend two existing markets with different rosters and failure modes | frontend | Sprint 1.5 fixtures | 3 |
 | Add organizer entry and event switcher | frontend | Fixtures | 3 |
 | Link event counts to filtered mock lists | frontend | Switcher | 4 |
 | Handle empty data, delayed results and retry | frontend | Lists | 2 |
@@ -24,7 +76,7 @@ Sprint 1 shipped. Preserve its [historical board and acceptance criteria](#sprin
 
 ### S02 — Organizer dashboard
 
-**Must · 5 points** · Depends on Sprint 1
+**Must · 5 points** · Depends on S1.5A–C
 
 As an organizer, I want to switch between event dashboards so that I can find who needs action.
 
@@ -178,7 +230,7 @@ As an attendee, I want to browse participating businesses so that I can plan wha
 
 ### S17 — Saved visits
 
-**Should · 5 points** · Depends on S16
+**Should · 5 points** · Depends on S1.5B and S16
 
 As an attendee, I want to save events and get directions so that I can plan a visit.
 
