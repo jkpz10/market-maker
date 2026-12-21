@@ -1,4 +1,17 @@
 # Project settings for trusted local Codex clients.
-# The user-level configuration supplies model, permissions, and providers.
+
+# Default model for everyday feature implementation
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+
+# Code review
+review_model = "gpt-6.2-sol"
+
+# Plan mode reasoning
+plan_mode_reasoning_effort = "medium"
+
+# Context management
+model_auto_compact_token_limit = 120000
+
 [agents]
 enabled = true
