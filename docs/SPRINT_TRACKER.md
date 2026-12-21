@@ -14,12 +14,48 @@ Use one row per feature slice. Keep feature work on its own `feature/<kebab-case
 | Sprint 1 (local review) | Search custom date ranges with timezone-aware presets                                          | `feature/merchant-discover-search`           | `.worktrees/merchant-discover-search`           | PR Open (develop) | Today, Tomorrow, This weekend, Next 7 days, and custom inclusive ranges use selected-city timezone boundaries; overlapping events match, expired events do not, and clearing dates preserves query/category/location.                                                              |
 | Foundation maintenance | Migrate project agent configuration to Codex | `feature/codex-agent-configuration` | `.worktrees/codex-agent-configuration` | PR Open (main) | Codex TOML config and PM agent parse successfully; sprint rules and Git Flow remain documented; legacy Cursor agent removed; Expo guidance retained. |
 | Foundation maintenance | Adopt updated full-stack mobile engineering guide | `feature/engineering-agent-guide` | `.worktrees/engineering-agent-guide` | PR Open (develop) | All 18 supplied sections are retained; the existing two-stage Git Flow, PM agent and Expo-specific instructions remain referenced. |
-| Sprint 2 (proposed)     | Merchant event details, sign-in/profile gate, and application submission/confirmation          | `feature/merchant-event-application`         | `.worktrees/merchant-event-application`         | Backlog        | Merchant can inspect fee, deadline, rules, location, and accepted categories; signed-out apply opens sign-in/profile setup and returns to the event; submit shows confirmation and closed/duplicate/error states.                                                                  |
-| Sprint 3 (proposed)     | Merchant Saved and My Events                                                                   | `feature/merchant-saved-my-events`           | `.worktrees/merchant-saved-my-events`           | Backlog        | Saved events can be added/removed and are distinct from applications; My Events shows statuses, organizer message, next step, and application details with empty/error states.                                                                                                     |
-| Sprint 3 (proposed)     | Merchant Profile                                                                               | `feature/merchant-profile`                   | `.worktrees/merchant-profile`                   | Backlog        | Merchant can view/edit business name, category, description, contact, and social link; account settings, sign-out, and role switch appear when applicable.                                                                                                                         |
-| Sprint 4 (proposed)     | Supabase-backed merchant flow                                                                  | `feature/merchant-supabase-integration`      | `.worktrees/merchant-supabase-integration`      | Backlog        | Authenticated merchant can browse/filter live events, save events, submit an application, and read own application data through RLS-protected APIs.                                                                                                                                |
-| Sprint 5 (proposed)     | Organizer event publishing and application decisions                                           | `feature/organizer-publish-review`           | `.worktrees/organizer-publish-review`           | Backlog        | Organizer can publish an event, review its applicants, and send decisions/messages visible in merchant My Events.                                                                                                                                                                  |
-| Sprint 6 (proposed)     | Stall assignment, payment ledger, event updates, and pilot polish                              | `feature/merchant-event-coordination`        | `.worktrees/merchant-event-coordination`        | Backlog        | Accepted merchant sees their stall, instructions, organizer-recorded payment balance, and updates; permissions and error states are verified.                                                                                                                                      |
+| Product planning | Organizer MVP roadmap | `feature/organizer-mvp-roadmap` | `.worktrees/organizer-mvp-roadmap` | In Review | PRD, backlog, tracker and PM agent agree on invitation limits, verified downpayments and manual stall assignments. |
+
+Sprint 1 shipped. Its rows above preserve the historical review labels. The roadmap below replaces the earlier Sprint 2–6 proposals. See the [approved scope](../PopUp-PRD.md) and [stories and checks](MVP-Agile-Tracker.md).
+
+## Weekly forecast
+
+One week per goal, with 17 hours for delivery and review plus 3 hours for surprises. Reforecast after Sprints 2 and 3. Branches and paths below are planned names. Create them only when starting a Ready story. Device trials and store review follow separately.
+
+### Working screens with shared mock data
+
+| Sprint | Feature | Branch | Worktree Path | Status | Acceptance Criteria |
+|---|---|---|---|---|---|
+| Sprint 2 | S02 · organizer dashboard | `feature/organizer-dashboard` | `.worktrees/organizer-dashboard` | Backlog | Switch between overlapping markets and filter tasks without mixing rosters. |
+| Sprint 3 | S03 · event drafts | `feature/event-drafts` | `.worktrees/event-drafts` | Backlog | Save or copy a draft without copying participants, payments or posts. Reject invalid dates. |
+| Sprint 4 | S04 · verified publishing | `feature/verified-publishing` | `.worktrees/verified-publishing` | Backlog | Only a verified organizer can publish. A failed publish preserves the draft. |
+| Sprint 5 | S05 · section layout | `feature/section-layout` | `.worktrees/section-layout` | Backlog | Upload a plan and list stalls by section. A1 can repeat across events only. |
+| Sprint 6 | S06 · application forms | `feature/application-forms` | `.worktrees/application-forms` | Backlog | Preview required fields and documents. New versions preserve old submissions. |
+| Sprint 7 | S07 · business equipment | `feature/business-equipment` | `.worktrees/business-equipment` | Backlog | Prefill editable business details and declared equipment without calculating loads. |
+| Sprint 8 | S08 · stall preference | `feature/stall-preference` | `.worktrees/stall-preference` | Backlog | Show venue and section availability. Choosing A1 records a preference only. |
+| Sprint 9 | S09 · application receipt | `feature/application-receipt` | `.worktrees/application-receipt` | Backlog | Require permits, preserve failed drafts and return one receipt per submission in My Events. |
+| Sprint 10 | S10 · applicant review | `feature/applicant-review` | `.worktrees/applicant-review` | Backlog | Filter first-time applicants and issue decisions. Acceptance leaves the section pending. |
+| Sprint 11 | S11 · payment invitations | `feature/payment-invitations` | `.worktrees/payment-invitations` | Backlog | Waitlist at capacity until cutoff. Only one accepted merchant receives instructions for one opening. |
+| Sprint 12 | S12 · rental ledger | `feature/rental-ledger` | `.worktrees/rental-ledger` | Backlog | Verify an invited downpayment once, secure the section and reconcile the balance. |
+| Sprint 13 | S13 · final assignment | `feature/final-assignment` | `.worktrees/final-assignment` | Backlog | Assign a unique stall inside the secured section while retaining the original preference. |
+| Sprint 14 | S14 · event announcements | `feature/event-announcements` | `.worktrees/event-announcements` | Backlog | Preview participants. Retry sends one announcement to the intended event. |
+| Sprint 15 | S15 · threaded replies | `feature/threaded-replies` | `.worktrees/threaded-replies` | Backlog | Keep replies and unread state within the correct post and event. |
+| Sprint 16 | S16 · brand portfolios | `feature/brand-portfolios` | `.worktrees/brand-portfolios` | Backlog | Show participating brands, menus and links without exposing private data. |
+| Sprint 17 | S17 · saved visits | `feature/saved-visits` | `.worktrees/saved-visits` | Backlog | Persist saved visits across restart, show cancellations and open directions. |
+
+### Supabase integration after screen review
+
+| Sprint | Feature | Branch | Worktree Path | Status | Acceptance Criteria |
+|---|---|---|---|---|---|
+| Sprint 18 | S18 · live auth | `feature/live-auth` | `.worktrees/live-auth` | Backlog | Restore roles securely, clear private data on logout and reject self-verification. |
+| Sprint 19 | S19 · live publishing | `feature/live-publishing` | `.worktrees/live-publishing` | Backlog | Enforce host verification on the server even when a client bypasses the UI. |
+| Sprint 20 | S20 · live market details | `feature/live-market-details` | `.worktrees/live-market-details` | Backlog | Connect profiles, forms and event details. Deny another host's edits. |
+| Sprint 21 | S21 · live applications | `feature/live-applications` | `.worktrees/live-applications` | Backlog | Protect permits, reject duplicate and late submissions and verify ownership. |
+| Sprint 22 | S22 · live invitations | `feature/live-invitations` | `.worktrees/live-invitations` | Backlog | Race two invitations for one place. Only one succeeds and only its recipient sees instructions. |
+| Sprint 23 | S23 · live payments | `feature/live-payments` | `.worktrees/live-payments` | Backlog | Verify and secure once. Reject cancelled invitations and flag late transfers. |
+| Sprint 24 | S24 · live assignments | `feature/live-assignments` | `.worktrees/live-assignments` | Backlog | Reject duplicate occupancy. Reconnect with accurate counts. |
+| Sprint 25 | S25 · live event threads | `feature/live-event-threads` | `.worktrees/live-event-threads` | Backlog | Prevent cross-event reads and revoke access on withdrawal. |
+| Sprint 26 | S26 · live public discovery | `feature/live-public-discovery` | `.worktrees/live-public-discovery` | Backlog | Connect public portfolios and saves, test privacy and regress Sprint 1 on both platforms. |
 
 ## Statuses
 
