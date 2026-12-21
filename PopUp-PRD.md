@@ -1,6 +1,6 @@
 # Market Maker · Product requirements
 
-**Version 2.1 · Approved MVP scope · iOS and Android**
+**Version 2.2 · MVP scope and App Store readiness · iOS and Android**
 
 A Philippine pop-up organizer should be able to run two overlapping markets from one phone. At any point they should know who applied, who needs a permit, who can pay next and where each confirmed merchant will set up. A merchant should be able to find an opening without a personal invitation. An attendee should be able to plan a visit.
 
@@ -28,7 +28,7 @@ Today the organizer pieces together forms, spreadsheets, floor plans and social 
 | Organizer | Draft, copy and manage events, configure forms, review merchants and coordinate participants | Own markets only. Publishing requires a verified organizer profile |
 | Reviewer | Review a verification request and record a decision | Trusted access separate from the applicant. No self-verification |
 
-One account can act as both merchant and organizer. Role switching changes navigation. Authorization follows the authenticated account and resource ownership. Keep public browsing available before sign-in. For protected actions, return to the intended event after Google sign-in and required profile setup. Show pending verification and allow draft work during review.
+One account can act as both merchant and organizer. Role switching changes navigation. Authorization follows the authenticated account and resource ownership. Keep public browsing available before sign-in. For protected actions, return to the intended event after Google or Sign in with Apple and required profile setup. Show pending verification and allow draft work during review.
 
 ## 3. Shipped baseline and new screens
 
@@ -55,7 +55,7 @@ Use the existing minimal NativeWind design, safe areas, accessible controls, rea
 | Merchant, supplier or caterer | Discover · Saved · My Events · Profile | Open a future event → check eligibility → preview the application. My Events → seeded application → status, next action and business profile. Suppliers and caterers use the merchant flow. |
 | Organizer, starting Sprint 2 | Dashboard · Events · Updates · Profile | Switch to a host profile → choose a market → filter its tasks → inspect its roster. Add management screens as their stories land. |
 
-The table describes destination tabs. Show only working destinations. Sprint 1.5 includes the first three rows. Keep organizer tools out of these tabs. The shared Profile screen lists eligible workspaces, the active identity and Sign out. A guest is a signed-out state. An attendee can use a personal profile without creating a business.
+The table describes destination tabs. Show only working destinations. Sprint 1.5 includes the first three rows. Keep organizer tools out of these tabs. The shared Profile screen lists eligible workspaces, the active identity and Sign out. Include account settings with privacy, support and a simulated account deletion flow in S1.5B. A guest is a signed-out state. An attendee can use a personal profile without creating a business.
 
 **Mock account flow.** Offer a personal-only account and a second account with personal and merchant workspaces. For Apply, require a merchant profile. Let an attendee complete a minimal mock business setup or cancel. Restore the intended event and action once after sign-in or setup. If registration closed meanwhile, explain why. Cancelling returns to the original view without a save or application. Do not request real credentials or submit an application in this sprint.
 
@@ -85,6 +85,8 @@ Use bright placeholders for missing covers. Test empty, loading, failure and ret
 3. Preview and publish as a verified host. Reject invalid dates and inconsistent amounts. Keep failed drafts editable. Show a cancellation to affected users and stop further intake.
 4. Attach a floor plan and define sections with individually labeled stalls. Keep the venue map for directions separate from this layout. Allow the same label in another event.
 5. Choose profile fields, short text, choices and required files. Preview the merchant form. Version changes so earlier answers retain their original meaning.
+
+For S04, preview the content rules and mock listing report and moderation workflow before the live publishing story.
 
 ### Merchant application and review
 
@@ -116,9 +118,9 @@ Track these separately so a merchant can be accepted and still waiting for payme
 
 ### Communication and public discovery
 
-Organizers preview the event and eligible recipients before posting. Accepted merchants and the organizer can read and reply under that event's announcements. Track unread state per participant. Retry without duplicate posts. On withdrawal, revoke access and clear private cached content.
+Organizers preview the event and eligible recipients before posting. Accepted merchants and the organizer can read and reply under that event's announcements. Track unread state per participant. Retry without duplicate posts. On withdrawal, revoke access and clear private cached content. In S15, simulate reporting a post or reply and blocking an abusive user. In S25, enforce these controls on the server and apply the same moderation workflow to event threads.
 
-Show participating brands, menu images, sample work and social links on public event pages. Exclude permits, private contacts, financial records and applicant identities. Saved is a list of bookmarked visits, separate from My Events. Support removing saves, reopening after restart, cancellation notices and directions.
+Show participating brands, menu images, sample work and social links on public event pages. Exclude permits, private contacts, financial records and applicant identities. Saved is a list of bookmarked visits, separate from My Events. Support removing saves, reopening after restart, cancellation notices and directions. In S16, simulate reporting portfolio content and in S26 connect the live safety controls.
 
 ## 4. Data and integration contract
 
@@ -135,6 +137,7 @@ These are planned records and constraints. Implement migrations with the corresp
 | section_reservations, stall_assignments | One active secured place per application. Enforce same event and section, one active occupant per stall and one final stall per reservation. |
 | announcements, replies, read_receipts | Thread inherits event from the parent. Track each reader's progress independently. |
 | portfolio_items, saved_events | Public assets are explicitly published. Unique account and event pair for saves. |
+| Content reports, moderation decisions, blocks | Restrict reporter identity and reports to authorized reviewers. Record removal and suspension actions. Persist blocks across sessions. |
 
 Index by city/publication/start, organizer/event, event/application state, section/invitation state and event/post time. Return aggregates without granting read access to individual submissions.
 
@@ -147,11 +150,35 @@ Index by city/publication/start, organizer/event, event/application state, secti
 
 ## 5. Delivery and release evidence
 
-Budget 17 of 20 hours each week for delivery and verification, with three hours for defects and interruptions. Reforecast after Sprints 2 and 3. The 26 planned weeks after Sprint 1 (17 mock and 9 live) exclude the real-world trial, remediation and store review. Use the same scenarios for mock and live checks. Record evidence separately.
+Budget 17 of 20 hours each week for delivery and verification, with three hours for defects and interruptions. Reforecast after Sprints 2 and 3. The original 26-week baseline after Sprint 1 (17 mock and 9 live) excludes the additional App Store compliance stories, real-world trial, remediation and store review. Reforecast the affected sprints before commitment and preserve the weekly buffer. Use the same scenarios for mock and live checks. Record evidence separately.
 
 **Trial.** One verified Cagayan de Oro organizer runs two overlapping markets on iOS and Android. Target at least 70% of all applications across channels submitted and reviewed in Market Maker. Compare reconciliation time with a similar prior market. Track fallbacks to forms, spreadsheets and chat, and ask whether the organizer would repeat. Require zero duplicate bookings and zero cross-event disclosures.
 
-**Release gate.** Test production-like builds in TestFlight and Google Play internal testing. Check account deletion, reporting, moderation, privacy disclosures, permission denial, accessibility, support contacts and reviewer access. Retest Sprint 1. Resolve blocking defects and get owner approval before submission.
+### App Store requirements by sprint
+
+These requirements are Must-priority for the first App Store release. Implement the mock experiences during the related frontend stories and complete the live work in the corresponding integration milestone. See the [story acceptance criteria](docs/MVP-Agile-Tracker.md#app-store-compliance-stories).
+
+| Sprint | Requirement | Apple guideline |
+|---|---|---|
+| S1.5 / S18 | Preserve guest browsing and optional location. Offer equivalent Sign in with Apple alongside Google on iOS, including private email, cancelled sign-in and secure role restoration. Add an easy-to-find in-app Delete account action with confirmation, revocation and deletion of associated data, with transparent retention exceptions. | 4.8, 5.1.1(v), 5.1.5 |
+| S04 / S19 | Apply published content rules and filter objectionable event listings before publication. Let users report listings and block abusive users. Provide a private report queue, authorized removal/suspension, timely responses and accessible support contact information. | 1.2, 1.5 |
+| S21 | Disclose the purpose of permits and other personal data before collection. Minimize fields, restrict stored documents to authorized parties, and implement documented retention and deletion, including backups and lawful exceptions. | 1.6, 5.1 |
+| S11–S12 / S23 | Keep direct payments limited to real-world stall rentals. Clearly disclose fees, instructions, verification and balances. The app records organizer-confirmed transfers. | 3.1.3(e) |
+| S15 / S25 | Extend filtering, reporting and blocking to announcements and replies. Prevent abusive interactions, protect reporter identity and enforce event access boundaries. | 1.2 |
+| S16 / S26 | Apply the same safety controls to public portfolios and brand images. Verify that account deletion removes associated content and private data across all integrated features, subject to required retention. | 1.2, 5.1.1(v) |
+
+### Release gate
+
+After S26 and its compliance stories, complete the pilot and production-like TestFlight and Google Play internal testing. Before App Store submission, verify all of the following:
+
+- Guest discovery and manual location selection work when permissions are declined. Review permission strings, accessibility (including VoiceOver and text scaling), and supported iPhone and iPad layouts on devices.
+- Real sign-in, in-app account deletion, content filtering, reporting, blocking, moderation and support contacts work across the relevant roles. Regression-test Sprint 1 and the complete organizer, merchant and attendee journeys. Fix blocking defects and remove mock sign-in and placeholder records from the production experience.
+- Publish an accurate privacy policy accessible in the app and App Store Connect, support URL and contact details. Complete privacy disclosures for the app and its third-party SDKs, the age rating, listing metadata and real screenshots. Document data retention and consent, ensure asset licenses, and request tracking consent only if tracking is introduced.
+- Configure the production EAS build, iOS bundle identifier and signing. Verify Apple’s SDK requirements effective at submission time, applicable privacy manifests and approved reasons for covered APIs in the final binary. Validate the production backend, secure data access and the final signed build.
+- Provide functional reviewer accounts for attendee, merchant and verified organizer journeys, sample review data, review notes and explanations of real-world rental payments and moderation. Keep the backend reachable throughout review.
+- Record acceptance results, resolve blocking defects, obtain repository owner approval before submission and track App Review feedback until a decision. Approval is determined by Apple.
+
+Apple references: [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/), [Account deletion](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/), [App privacy details](https://developer.apple.com/app-store/app-privacy-details/), [Third-party SDK requirements](https://developer.apple.com/support/third-party-SDK-requirements/), [Submission requirements](https://developer.apple.com/app-store/submitting/).
 
 **Outside this MVP.** Integrated payments, drag-and-drop floor plans, automatic electrical calculations, branching form logic, general group chat, supplier bidding, paid promotion and SaaS subscriptions. Revisit monetization after repeat use.
 
