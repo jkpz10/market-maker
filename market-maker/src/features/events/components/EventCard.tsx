@@ -7,21 +7,33 @@ import type { MarketEvent } from '../types';
 type Props = { event: MarketEvent; saved: boolean; onToggleSaved: () => void };
 
 export function EventCard({ event, saved, onToggleSaved }: Props) {
-  const dateParts = event.date.split(' ');
+  const startAt = new Date(event.startAt);
+  const endAt = new Date(event.endAt);
+  const dateFormatter = new Intl.DateTimeFormat('en-PH', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: event.timeZone,
+  });
+  const eventTimeZone = { timeZone: event.timeZone };
+  const startDateLabel = dateFormatter.format(startAt);
+  const endDateLabel = dateFormatter.format(endAt);
+  const dateLabel =
+    startDateLabel === endDateLabel ? startDateLabel : `${startDateLabel}–${endDateLabel}`;
   return (
     <View className="mb-2 flex-row rounded-2xl border border-line bg-white p-2.5">
       <View
         className="h-[100px] w-[85px] items-center justify-center overflow-hidden rounded-xl p-2"
         style={{ backgroundColor: event.accent }}
       >
-        <Text className="text-[7px] font-extrabold tracking-wider text-[#4F5B51]">{event.day}</Text>
-        <Text className="mt-1 text-[28px] font-bold leading-[31px] text-[#202820]">
-          {dateParts[1]?.replace('-', '') ?? '21'}
+        <Text className="text-[8px] font-extrabold tracking-wider text-secondary">
+          {startAt.toLocaleDateString('en', { weekday: 'short', ...eventTimeZone }).toUpperCase()}
         </Text>
-        <Text className="text-[9px] font-extrabold tracking-widest text-[#4F5B51]">
-          {dateParts[0]}
+        <Text className="mt-1 text-[28px] font-bold leading-[31px] text-black">
+          {new Intl.DateTimeFormat('en', { day: 'numeric', ...eventTimeZone }).format(startAt)}
         </Text>
-        <View className="absolute -right-5 -top-5 h-[50px] w-[50px] rounded-full bg-white/60" />
+        <Text className="text-[9px] font-extrabold tracking-widest text-secondary">
+          {startAt.toLocaleDateString('en', { month: 'short', ...eventTimeZone }).toUpperCase()}
+        </Text>
       </View>
       <View className="flex-1 justify-center py-0.5 pl-3">
         <View className="flex-row items-center justify-between">
@@ -43,11 +55,15 @@ export function EventCard({ event, saved, onToggleSaved }: Props) {
           </Pressable>
         </View>
         <Text className="mt-1 text-[10px] text-secondary">{event.organizer}</Text>
-        <Text className="mt-0.5 text-[10px] text-secondary">{event.place}</Text>
+        <Text className="mt-0.5 text-[10px] text-secondary">
+          {event.place} · {dateLabel}
+        </Text>
         <View className="mt-2 flex-row items-center justify-between">
           <View className="flex-1 flex-row items-center">
             <View className="mr-1 h-1.5 w-1.5 rounded-full bg-secondary" />
-            <Text className="text-[8px] font-bold text-secondary">{event.tag}</Text>
+            <Text className="text-[8px] font-bold text-secondary">
+              {event.categories.join(' · ')}
+            </Text>
           </View>
           <Text className="text-[10px] font-bold text-black">{event.fee}</Text>
         </View>
