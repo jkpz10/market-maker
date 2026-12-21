@@ -1,4 +1,373 @@
-# PopUp MVP Agile Tracker
+# Market Maker MVP backlog
+
+Sprint 1 shipped. Preserve its [historical board and acceptance criteria](#sprint-1-archive). Use the [PRD](../PopUp-PRD.md) for product rules and the [sprint tracker](SPRINT_TRACKER.md) for current delivery status and Git worktrees.
+
+## Planning rules
+
+- S1.5A–C share one navigation sprint. S02 through S26 identify the weekly stories for Sprints 2 through 26. Each story states the sprint goal. All start in **Backlog** with owner **unassigned** and no known blockers beyond listed prerequisites. Assign an owner and record new blockers with unblocking actions before commitment.
+- Each week allows 17 hours for delivery, QA and review plus 3 hours of buffer (15% of 20 hours). Points are initial Fibonacci estimates. Reforecast after S02 and S03 using actual delivery. Split stories above eight points or beyond capacity before commitment.
+- Sprint 1.5 and S02–S17 use one typed mock service, stable IDs, fake documents, switchable identities, controlled time and simulated failures. Test with overlapping Cagayan de Oro markets, separate hosts and repeat stall labels. Keep shipped discovery routes intact.
+- S18–S26 repeat the relevant checks against Supabase. Each live slice includes migrations, typed pg_graphql operations, RLS denial tests and device checks. Keep mock and live evidence separate. Follow [Git Flow](GIT_FLOW.md) and record review, tests, deployment to the target environment and verified criteria before Done.
+
+## Sprint 1.5 — Navigation and role foundation
+
+**Goal.** Demonstrate guest discovery, attendee saves and merchant application status on the same mock events without leaking data across accounts. Use the [PRD walkthrough](../PopUp-PRD.md). One week, 8 estimated points, 17 planned hours including review and 3 hours reserved. The estimates assume existing Sprint 1 components. No live authentication, new organizer screens or real submissions.
+
+### S1.5A — Guest discovery
+
+**Must · 3 points** · Depends on Sprint 1
+
+As a guest, I want to explore local markets before signing in so that I can decide which ones interest me.
+
+- **Given** the Wednesday fixtures, **When** I open Discover, **Then** two active markets and two weekly features appear without repeating active cards in Featured.
+- **Given** seven future markets, **When** I scroll Coming Up and search their common organizer, **Then** the initial pages contain three and six respectively and load the remaining items once.
+- **Given** a filtered search, **When** I inspect an event and go back, **Then** my query, filters, city and position remain intact.
+- **Given** an active market, **When** I view details, **Then** registration is closed and public information remains visible.
+- **Given** a failed load, **When** I retry or change city, **Then** the current selection resolves to matching records or a clear empty view.
+
+### S1.5B — Attendee sign-in and saves
+
+**Must · 2 points** · Depends on S1.5A
+
+As an attendee, I want to resume my chosen action after mock sign-in so that I can save a visit without starting over.
+
+- **Given** a guest taps Save, **When** mock sign-in succeeds, **Then** the same event is saved once and attendee tabs show Discover, Saved and Profile.
+- **Given** a pending sign-in, **When** I cancel, **Then** I return to the same event without changes.
+- **Given** a bookmark, **When** I reopen it from Saved and remove it, **Then** the card and details agree and no application exists.
+- **Given** a second account, **When** I sign out and switch users, **Then** the previous list and private history are inaccessible even with Back.
+
+### S1.5C — Merchant workspace
+
+**Must · 3 points** · Depends on S1.5B
+
+As a merchant or supplier, I want to switch from personal browsing to my business so that I can preview opportunities and check my applications.
+
+- **Given** an attendee chooses Apply, **When** mock business setup completes, **Then** the event reopens at the preview without submission. If intake closed, the preview stays blocked.
+- **Given** a merchant workspace, **When** I open My Events, **Then** I see the seeded Friday application and next step while Sunday remains available for preview.
+- **Given** a dual-role account, **When** I restore the session, **Then** the last eligible workspace returns and saves remain separate from business applications.
+- **Given** a guest or attendee, **When** I follow a private application link or navigate back after switching, **Then** no merchant data appears and the app offers a safe return.
+
+### Candidate tasks
+
+| Story | Task | Skill | Depends on | Hours |
+|---|---|---|---|---:|
+| S1.5A | Seed the PRD examples and exclusion cases | frontend | Sprint 1 event helpers | 2 |
+| S1.5A | Connect guest navigation and public details to both lists | frontend | Fixtures | 2 |
+| S1.5A | Check pagination, clock changes, retry and Back | QA | Details | 1 |
+| S1.5B | Create mock identities, sign-in, return action and logout | frontend | Guest routes | 2 |
+| S1.5B | Share session bookmarks across cards and Saved | frontend | Mock identities | 2 |
+| S1.5B | Verify cancellation, isolation and empty saves | QA | Saved | 1 |
+| S1.5C | Add Profile, mock setup, switching and private route guards | frontend | Mock identities | 3 |
+| S1.5C | Connect application preview and seeded My Events status | frontend | Merchant workspace | 2 |
+| S1.5C | Review all three journeys on iOS and Android and record evidence | QA | All screens | 2 |
+
+## Sprint 2 candidate tasks
+
+| Task | Skill | Depends on | Hours |
+| --- | --- | --- | ---: |
+| Extend two existing markets with different rosters and failure modes | frontend | Sprint 1.5 fixtures | 3 |
+| Add organizer entry and event switcher | frontend | Fixtures | 3 |
+| Link event counts to filtered mock lists | frontend | Switcher | 4 |
+| Handle empty data, delayed results and retry | frontend | Lists | 2 |
+| Verify both markets, accessibility and discovery regressions on iOS and Android | QA | Dashboard states | 3 |
+| Review changes and record acceptance evidence | QA | Device checks | 2 |
+
+## Working screens with mock data
+
+### S02 — Organizer dashboard
+
+**Must · 5 points** · Depends on S1.5A–C
+
+As an organizer, I want to switch between event dashboards so that I can find who needs action.
+
+- **Given** two overlapping markets, **When** I switch markets, **Then** all counts and names change together.
+- **Given** missing permits, balances and pending stalls, **When** I tap a count, **Then** the list matches that event and count.
+- **Given** a failed fetch, **When** I retry, **Then** loading resolves to the selected event’s data or its empty state.
+- **Given** a delayed Saturday response, **When** Sunday opens first, **Then** Saturday never replaces Sunday.
+
+### S03 — Draft a market
+
+**Must · 5 points** · Depends on S02
+
+As an organizer, I want to save and reuse drafts so that I can plan repeat events faster.
+
+- **Given** a new draft, **When** I enter venue, map pin, schedule, rules, categories, fee and downpayment, **Then** reopening restores every field.
+- **Given** an existing event, **When** I copy it, **Then** the draft excludes merchants, payments and posts.
+- **Given** an end before the start, **When** I save, **Then** the form explains the error and retains edits.
+
+### S04 — Verified publishing
+
+**Must · 5 points** · Depends on S03
+
+As an organizer, I want to preview and publish after verification so that merchants can discover my market.
+
+- **Given** a pending profile, **When** I request review, **Then** the draft remains editable and publishing stays blocked.
+- **Given** a verified profile, **When** I publish a previewed draft, **Then** only the selected event becomes visible.
+- **Given** a failed publish, **When** I retry, **Then** the draft produces one listing.
+
+### S05 — Venue plan
+
+**Must · 5 points** · Depends on S03
+
+As an organizer, I want to group numbered stalls into sections so that I can show capacity.
+
+- **Given** a layout image, **When** I add sections and stalls, **Then** the plan and numbered list agree.
+- **Given** A1 in Saturday’s market, **When** I reuse A1 on Sunday, **Then** both markets keep separate assignments.
+- **Given** an existing A1, **When** I repeat A1 within its event, **Then** the duplicate is rejected.
+
+### S06 — Form builder
+
+**Must · 5 points** · Depends on S03
+
+As an organizer, I want to choose my registration questions so that I can replace external forms.
+
+- **Given** profile fields, text and choices, **When** I preview, **Then** the form matches the selected fields.
+- **Given** a required permit, **When** I preview, **Then** the upload is marked required.
+- **Given** an existing submission, **When** I edit the form, **Then** the old version still displays the original answers.
+
+### S07 — Reusable profile
+
+**Must · 5 points** · Depends on S06
+
+As a merchant, I want to prefill my details and equipment so that I can avoid repeated data entry.
+
+- **Given** a supplier or caterer profile, **When** I start a form, **Then** business name, category and email prefill.
+- **Given** two 600 W devices, **When** I preview, **Then** the equipment name, quantity and watts per item appear without totals or electrical checks.
+- **Given** a submitted profile snapshot, **When** I edit my profile, **Then** the earlier submission stays unchanged.
+
+### S08 — Stall preference
+
+**Must · 5 points** · Depends on S05, S07
+
+As a merchant, I want to choose a preferred stall during application so that I can request the right section.
+
+- **Given** a published market, **When** I open details, **Then** I see the venue map, rules, fees, cutoff and counts.
+- **Given** a preference for A1, **When** I review, **Then** Section A appears with a notice that the organizer assigns the final stall.
+- **Given** another preference for A1, **When** I choose it too, **Then** neither application locks A1.
+
+### S09 — Application receipt
+
+**Must · 8 points** · Depends on S08
+
+As a merchant, I want to submit permits and view My Events so that I can track the next step.
+
+- **Given** a required permit, **When** its upload fails, **Then** answers remain editable and submission stays blocked.
+- **Given** a successful upload, **When** I retry submission, **Then** My Events shows a single receipt and status.
+- **Given** an open form, **When** the deadline or event start arrives first, **Then** intake closes while active public details remain visible.
+
+### S10 — Review queue
+
+**Must · 5 points** · Depends on S09
+
+As an organizer, I want to review and decide on applications so that I can manage a balanced roster.
+
+- **Given** prior event participation, **When** I filter by category and first-time status, **Then** history is specific to my organization.
+- **Given** an incomplete answer, **When** I request edits, **Then** the merchant sees what to correct.
+- **Given** a pending request, **When** I accept or decline, **Then** My Events shows the decision and acceptance leaves the section pending.
+- **Given** a failed decision, **When** I reopen the queue, **Then** the last saved status remains.
+
+### S11 — Waitlist and invitations
+
+**Must · 8 points** · Depends on S10
+
+As an organizer, I want to control promotions and invitations so that I can avoid asking too many merchants to pay.
+
+- **Given** a full event, **When** a merchant opens registration, **Then** waitlisting appears automatically until cutoff.
+- **Given** a withdrawal before payment, **When** I promote a waitlisted merchant, **Then** acceptance alone grants no secured place.
+- **Given** one opening and three accepted merchants, **When** I invite one, **Then** only that merchant sees payment instructions and another invitation is blocked.
+- **Given** an outstanding invitation, **When** I check for transfers and cancel it, **Then** I can invite a replacement.
+
+### S12 — Rental records
+
+**Must · 8 points** · Depends on S11
+
+As an organizer, I want to verify direct payments so that I can secure sections and track balances.
+
+- **Given** an invited merchant owing ₱1,500, **When** I verify the required ₱500 downpayment, **Then** Section A is secured once and both parties see Partial with ₱1,000 due.
+- **Given** a final installment, **When** I retry verification, **Then** the balance reaches zero once and shows Paid.
+- **Given** a cancelled invitation, **When** a late payment arrives, **Then** the organizer sees a conflict without an extra booking.
+- **Given** a mistaken entry, **When** I record a correction, **Then** history retains the original and the balance reflects the adjustment.
+
+### S13 — Final assignment
+
+**Must · 5 points** · Depends on S12
+
+As an organizer, I want to assign the final stall manually so that I can account for equipment needs.
+
+- **Given** a secured Section A, **When** I review equipment and assign A3, **Then** the merchant sees preferred A1 and final A3 separately.
+- **Given** an occupied A3, **When** I attempt another assignment, **Then** the original occupant remains.
+- **Given** an unsecured section, **When** I try assigning a stall, **Then** the action is blocked.
+
+### S14 — Announcements
+
+**Must · 5 points** · Depends on S10
+
+As an organizer, I want to preview recipients and post updates so that I can reach the right participants.
+
+- **Given** a Saturday notice, **When** I preview, **Then** only accepted Saturday merchants appear.
+- **Given** a failed send, **When** I retry, **Then** the retained draft publishes once.
+- **Given** two events, **When** I post to one, **Then** the other event’s feed stays unchanged.
+
+### S15 — Threaded replies
+
+**Must · 5 points** · Depends on S14
+
+As a merchant, I want to reply beneath announcements so that my questions keep their context.
+
+- **Given** two posts, **When** I reply to one, **Then** the reply appears only under that post.
+- **Given** an unread reply, **When** I open the thread, **Then** my unread count updates independently.
+- **Given** a nonparticipant, **When** they open a thread link, **Then** reading and replying are blocked.
+
+### S16 — Brand showcase
+
+**Should · 5 points** · Depends on S08
+
+As an attendee, I want to browse participating businesses so that I can plan what to try.
+
+- **Given** a listed brand, **When** I open its profile, **Then** I see public menu, work samples and social links.
+- **Given** a merchant with private records, **When** I browse public details, **Then** permits, private contacts and payments are absent.
+- **Given** a missing photo, **When** I view the brand, **Then** a placeholder keeps the listing legible.
+
+### S17 — Saved visits
+
+**Should · 5 points** · Depends on S1.5B and S16
+
+As an attendee, I want to save events and get directions so that I can plan a visit.
+
+- **Given** a saved event, **When** I restart, **Then** Saved restores it without creating an application.
+- **Given** a cancellation, **When** I return to Saved, **Then** the event shows its cancelled status.
+- **Given** a venue pin, **When** I request directions, **Then** the destination matches the event.
+- **Given** an unavailable map app, **When** I request directions, **Then** the address remains readable.
+
+## Live Supabase integration
+
+
+### S18 — Account access
+
+**Must · 8 points** · Depends on S17, test Supabase project
+
+As an account holder, I want to restore my signed-in session so that I can resume authorized work.
+
+- **Given** a valid session, **When** I relaunch, **Then** my roles return.
+- **Given** a signed-out user, **When** another user signs in, **Then** private caches from the prior account are absent.
+- **Given** an unverified organizer, **When** they attempt self-verification, **Then** the server rejects it.
+
+### S19 — Publishing permissions
+
+**Must · 8 points** · Depends on S04, S18
+
+As a verified organizer, I want to publish from my account so that my event reaches real users.
+
+- **Given** a pending request, **When** an authorized reviewer approves it, **Then** the owner can publish.
+- **Given** an unverified account, **When** it bypasses the UI, **Then** the database rejects publication.
+- **Given** a published market, **When** another organizer tries editing it, **Then** the listing stays unchanged.
+
+### S20 — Connected forms
+
+**Must · 8 points** · Depends on S05–S08, S19
+
+As a merchant, I want to load a saved profile and live form so that I can apply with current requirements.
+
+- **Given** a published event, **When** I open it on another device, **Then** the venue, sections and current form match.
+- **Given** a saved profile, **When** I start an application, **Then** eligible answers prefill.
+- **Given** a different organizer, **When** they attempt a form edit, **Then** the server rejects the write.
+
+### S21 — Private applications
+
+**Must · 8 points** · Depends on S09, S20, permit retention policy
+
+As a merchant, I want to submit documents privately so that only authorized people can review them.
+
+- **Given** a saved application, **When** its owner and event organizer open it, **Then** both see the submitted version.
+- **Given** another host or expired file link, **When** a permit is requested, **Then** access fails.
+- **Given** a dropped response, **When** I retry the same submission, **Then** only one record exists.
+- **Given** an expired cutoff, **When** a stale client submits, **Then** the server rejects intake.
+
+### S22 — Live invitations
+
+**Must · 8 points** · Depends on S10–S11, S21
+
+As an organizer, I want to coordinate decisions across devices so that I can protect remaining openings.
+
+- **Given** a full market, **When** I promote a waitlisted merchant, **Then** the merchant sees acceptance without a secured place.
+- **Given** one opening, **When** two devices invite different merchants simultaneously, **Then** only one invitation succeeds.
+- **Given** an uninvited applicant, **When** they request payment instructions directly, **Then** the server denies access.
+
+### S23 — Live payments
+
+**Must · 8 points** · Depends on S12, S22
+
+As an organizer, I want to reconcile verified transfers reliably so that the roster and ledger agree.
+
+- **Given** a valid downpayment, **When** two devices retry verification, **Then** one payment and one secured place commit together.
+- **Given** a cancelled invitation, **When** a transfer is reported, **Then** manual review replaces automatic confirmation.
+- **Given** a merchant session, **When** it tries to verify a payment, **Then** the database refuses.
+- **Given** a correction, **When** both parties reload, **Then** balances match the corrected ledger.
+
+### S24 — Live stalls
+
+**Must · 8 points** · Depends on S13, S23
+
+As a merchant, I want to see current availability and assignment so that I can rely on my setup instructions.
+
+- **Given** two simultaneous assignments to A1, **When** the writes finish, **Then** one occupant succeeds.
+- **Given** a connected second device, **When** a section is secured, **Then** remaining capacity updates once.
+- **Given** a network drop, **When** I reconnect, **Then** the refreshed assignment matches the server.
+
+### S25 — Participant access
+
+**Must · 8 points** · Depends on S14–S15, S22
+
+As a participant, I want to receive and reply to event posts so that I can follow setup changes.
+
+- **Given** a posted update, **When** an accepted merchant replies, **Then** the organizer sees one threaded reply.
+- **Given** a withdrawn participant, **When** they reopen the post, **Then** the server denies reads and writes.
+- **Given** two overlapping events, **When** a device subscribes to one, **Then** no private posts from the other arrive.
+
+### S26 — Connected visits
+
+**Should · 8 points** · Depends on S16–S18, S20
+
+As an attendee, I want to open public portfolios and saved visits on another device so that my plans travel with me.
+
+- **Given** a signed-in attendee, **When** they save and reopen on a second device, **Then** their own list agrees.
+- **Given** a public portfolio query, **When** it requests private application fields, **Then** no private data returns.
+- **Given** the shipped Sprint 1 scenarios, **When** I repeat them on iOS and Android, **Then** city, date, active events, search, pagination and error states still pass.
+
+## Trial and store readiness
+
+After S26, budget separate weeks for a two-market trial, fixes and store readiness. Measure application completion, organizer time and cross-event mistakes against the PRD. Require owner approval before store submission.
+
+## Ready checklist
+
+A story can move to `Ready` when:
+
+- It has a role-based user story and MoSCoW priority.
+- It has 3-5 testable Given/When/Then acceptance criteria, including errors and edge cases.
+- It is no larger than 8 points; larger stories are split.
+- It has 3-7 concrete tasks with skill tags and dependencies.
+- Its data access and RLS/security behavior are understood where relevant.
+- The team has capacity for it within the sprint goal and 15% buffer.
+
+## Sprint notes
+
+### Check-ins
+
+| Date | Done | Next | Blockers and unblocking action |
+| ---- | ---- | ---- | ------------------------------ |
+|      |      |      |                                |
+
+### Review and retro
+
+- Shipped:
+- Carried over:
+- Root cause of misses:
+- Process adjustment 1:
+- Process adjustment 2:
+
+## Sprint 1 archive
+
+Sprint 1 shipped. The original review labels, capacity notes and estimates below describe the earlier planning period. Use the planning rules above for subsequent sprints.
 
 **Sprint:** Sprint 1 (local review; location selection and date range added)
 **Sprint Goal:** Let a merchant discover markets happening now and find opportunities in their current or chosen city and dates, using offline fixture data with clear states.
@@ -97,57 +466,3 @@
 | Date range | Build custom calendar modal with quick picks, draft, Apply, Cancel, and Clear            | frontend | Calendar package and range helpers     |
 | Date range | Combine date filtering with query/category/location before pagination                    | frontend | Search results service                 |
 | Date range | Verify presets, DST, multi-day overlap, expired events, and clear/cancel behavior        | QA       | Date range picker and search service   |
-
-## Candidate MVP backlog
-
-These are candidates from the product brief, not Sprint 1 commitments. Refine acceptance criteria, estimates, dependencies, and task breakdown before moving a story to `Ready`.
-
-| Epic/Feature                              | Story                                                                                                                         | MoSCoW | Points | Status  | Owner                                                                                      | Blockers                                                          |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -----: | -----: | ------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| Merchant event detail and apply           | As a merchant, I want to review an event and submit an application so that the organizer can consider me.                     |   Must |      8 | Backlog | Event discovery screens; fixed application fields; sign-in and merchant profile setup flow |
-| Merchant Saved                            | As a merchant, I want to save and remove events so that I can return to opportunities without applying.                       | Should |      3 | Backlog | TBD                                                                                        | Event discovery; saved-event table/RLS                            |
-| Merchant My Events                        | As a merchant, I want to see my applications, statuses, and next steps so that I know what to do for each popup.              |   Must |      5 | Backlog | TBD                                                                                        | Application flow; status/message privacy rules                    |
-| Merchant Profile                          | As a merchant, I want to manage my business details so that I can reuse accurate information when applying.                   |   Must |      3 | Backlog | TBD                                                                                        | Profile fields; account/auth flow                                 |
-| Supabase authentication and merchant data | As a merchant, I want secure sign-in and private application data so that my account and participation records are protected. |   Must |      8 | Backlog | TBD                                                                                        | Supabase project, OAuth/deep links, schema and RLS decisions      |
-| Organizer publish and review              | As an organizer, I want to publish an event and decide on applicants so that merchants can join with clear status.            |   Must |      8 | Backlog | TBD                                                                                        | Event schema, organizer ownership, private application data rules |
-| Stall assignment                          | As an accepted merchant, I want to see my named stall assignment so that I know where to set up.                              |   Must |      5 | Backlog | TBD                                                                                        | Organizer review and stall model                                  |
-| Payment ledger                            | As a merchant, I want to see payment entries and my remaining balance so that I know what I still owe.                        |   Must |      5 | Backlog | TBD                                                                                        | Amount-due rule and ledger/adjustment model                       |
-| Event updates and activity                | As a merchant, I want to see organizer updates and important history so that I can prepare and track changes.                 | Should |      5 | Backlog | TBD                                                                                        | Application access rules; update model                            |
-
-## Merchant screen order
-
-1. **Home:** multiple Featured this week cards, three Coming up cards, then infinite scroll.
-2. **Search results:** separate minimal screen, back to Home, filters, total count, six initial results, then infinite scroll.
-3. **Supporting event detail and application:** required to complete discovery-to-apply; if signed out, sign in and complete merchant profile setup, then return to the selected event.
-4. **Saved:** saved events only, separate from applied events.
-5. **My Events:** applications/participation with status and next step.
-6. **Profile:** merchant business details and account settings.
-
-Use realistic typed fixtures for this initial frontend work; keep the data access behind a feature service so screens can be wired to Supabase in the integration sprint. This is a deliberate prototype phase before connecting live reads/writes.
-
-## Ready checklist
-
-A story can move to `Ready` when:
-
-- It has a role-based user story and MoSCoW priority.
-- It has 3-5 testable Given/When/Then acceptance criteria, including errors and edge cases.
-- It is no larger than 8 points; larger stories are split.
-- It has 3-7 concrete tasks with skill tags and dependencies.
-- Its data access and RLS/security behavior are understood where relevant.
-- The team has capacity for it within the sprint goal and 15% buffer.
-
-## Sprint notes
-
-### Check-ins
-
-| Date | Done | Next | Blockers and unblocking action |
-| ---- | ---- | ---- | ------------------------------ |
-|      |      |      |                                |
-
-### Review and retro
-
-- Shipped:
-- Carried over:
-- Root cause of misses:
-- Process adjustment 1:
-- Process adjustment 2:
