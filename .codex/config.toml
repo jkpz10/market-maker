@@ -1,0 +1,4 @@
+# Project settings for trusted local Codex clients.
+# The user-level configuration supplies model, permissions, and providers.
+[agents]
+enabled = true
