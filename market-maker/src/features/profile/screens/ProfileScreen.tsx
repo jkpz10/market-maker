@@ -1,6 +1,6 @@
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { ArrowRight, CircleHelp, LogOut, ShieldCheck, Trash2 } from 'lucide-react-native';
+import { ArrowRight, CircleHelp, LogOut, ShieldCheck, Store, Trash2 } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppIcon } from '@/components/ui/AppIcon';
@@ -106,7 +106,7 @@ export function ProfileScreen() {
               {workspace === 'attendee' ? 'Active' : 'Switch'}
             </Text>
           </Pressable>
-          {business && (
+          {business ? (
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ selected: workspace === 'merchant' }}
@@ -121,6 +121,12 @@ export function ProfileScreen() {
                 {workspace === 'merchant' ? 'Active' : 'Switch'}
               </Text>
             </Pressable>
+          ) : (
+            <ProfileAction
+              icon={Store}
+              title="Set up merchant business"
+              onPress={() => router.push('/business-setup')}
+            />
           )}
         </View>
         <View className="gap-2">

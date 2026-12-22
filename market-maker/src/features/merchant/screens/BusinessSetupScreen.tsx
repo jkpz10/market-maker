@@ -1,12 +1,21 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { ArrowLeft, Check, Store } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { colors } from '@/constants/theme';
+import type { BusinessCategory } from '@/features/session/types';
 
 const categories = ['Food', 'Drinks', 'Non-food', 'Supplier', 'Catering'] as const;
-type BusinessCategory = (typeof categories)[number];
+
 type Props = {
   business?: { name: string; category: BusinessCategory } | null;
   onComplete: (name: string, category: BusinessCategory) => void;
@@ -81,7 +90,10 @@ export function BusinessSetupScreen({ business, onComplete, onCancel }: Props) {
             ))}
           </View>
           <Pressable
-            onPress={() => onComplete(name.trim(), category)}
+            onPress={() => {
+              Keyboard.dismiss();
+              onComplete(name.trim(), category);
+            }}
             disabled={!canContinue}
             accessibilityRole="button"
             accessibilityState={{ disabled: !canContinue }}

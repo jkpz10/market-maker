@@ -1,5 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { getEventIntakeStatus, getFixtureEvents } from '../src/features/events/data/events.ts';
+import {
+  createSessionStore,
+  selectCurrentBusiness,
+  selectSavedIds,
+} from '../src/features/session/stores/createSessionStore.ts';
 import {
   findMerchantApplication,
   getMerchantEventAction,
@@ -63,4 +69,51 @@ test('closed intake blocks new applications even after sign-in or setup', () => 
   }
   assert.deepEqual(getMerchantEventAction(guest, 'sunday-social', 'open'), { type: 'sign-in' });
   assert.deepEqual(getMerchantEventAction(attendee, 'sunday-social', 'open'), { type: 'setup' });
+});
+
+test('apply resumes from sign-in and setup without creating an application or bookmark', () => {
+  const store = createSessionStore();
+  const identity = () => ({
+    accountId: store.getState().accountId,
+    workspace: store.getState().workspace,
+    businessId: selectCurrentBusiness(store.getState())?.id ?? null,
+  });
+  const eventId = 'sunday-social';
+  const event = getFixtureEvents(new Date('2026-12-16T04:00:00Z')).find(
+    (fixture) => fixture.id === eventId,
+  );
+  const beforeDeadline = new Date(Date.parse(event.applicationDeadline) - 1000);
+  const open = getEventIntakeStatus(event, beforeDeadline);
+  assert.deepEqual(getMerchantEventAction(identity(), eventId, open), { type: 'sign-in' });
+  store.getState().setPendingAction({ type: 'apply', eventId });
+  store.getState().cancelPendingAction();
+  assert.equal(store.getState().signIn('personal'), null);
+  assert.deepEqual(getMerchantEventAction(identity(), eventId, open), { type: 'setup' });
+  store.getState().signOut();
+  store.getState().setPendingAction({ type: 'apply', eventId });
+  assert.deepEqual(store.getState().signIn('personal'), { type: 'apply', eventId });
+  store.getState().completeMerchantSetup('Mock coffee cart', 'Drinks');
+  assert.deepEqual(getMerchantEventAction(identity(), eventId, open), {
+    type: 'preview',
+    waitlist: false,
+  });
+  assert.deepEqual(
+    getMerchantEventAction(
+      identity(),
+      eventId,
+      getEventIntakeStatus(event, new Date(event.applicationDeadline)),
+    ),
+    { type: 'closed' },
+  );
+  assert.deepEqual(listMerchantApplications(identity()), []);
+  assert.deepEqual(selectSavedIds(store.getState()), []);
+  store.getState().signOut();
+  store.getState().signIn('dual-role');
+  store.getState().setWorkspace('merchant');
+  assert.equal(findMerchantApplication(identity(), applicationId)?.eventId, 'weekend-market');
+  store.getState().toggleSaved(eventId);
+  assert.equal(listMerchantApplications(identity()).length, 1);
+  store.getState().setWorkspace('attendee');
+  assert.deepEqual(listMerchantApplications(identity()), []);
+  assert.deepEqual(selectSavedIds(store.getState()), [eventId]);
 });

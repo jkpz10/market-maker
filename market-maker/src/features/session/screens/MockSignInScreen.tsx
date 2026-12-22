@@ -8,7 +8,7 @@ import { colors } from '@/constants/theme';
 import { mockAccounts, useSessionStore } from '../stores/sessionStore';
 import type { MockAccountId, PendingAction } from '../types';
 
-type Props = { modal?: boolean; onSignedIn?: (action: PendingAction | null) => void };
+type Props = { modal?: boolean; onSignedIn?: (action: PendingAction | null) => boolean };
 
 export function MockSignInScreen({ modal = false, onSignedIn }: Props) {
   const pendingAction = useSessionStore((state) => state.pendingAction);
@@ -32,8 +32,7 @@ export function MockSignInScreen({ modal = false, onSignedIn }: Props) {
 
   function chooseAccount(accountId: MockAccountId) {
     const action = signIn(accountId);
-    goBack();
-    onSignedIn?.(action);
+    if (!onSignedIn?.(action)) goBack();
   }
 
   return (
