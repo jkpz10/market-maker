@@ -1,5 +1,5 @@
 import { AppState } from 'react-native';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import {
   eventCategories,
@@ -28,6 +28,7 @@ export function useDiscoverEvents() {
   const [isFocused, setIsFocused] = useState(false);
   const [isAppActive, setIsAppActive] = useState(AppState.currentState === 'active');
   const selectedLocation = useLocationStore((state) => state.selectedLocation);
+  const lastLoadedCity = useRef(selectedLocation.cityId);
 
   const loadEvents = useCallback(
     async (refresh = false) => {
@@ -37,7 +38,10 @@ export function useDiscoverEvents() {
       try {
         const result = await listDiscoverableEvents();
         setEvents(result);
-        setVisibleCount(PAGE_SIZE);
+        if (refresh || lastLoadedCity.current !== selectedLocation.cityId) {
+          setVisibleCount(PAGE_SIZE);
+          lastLoadedCity.current = selectedLocation.cityId;
+        }
         setFeedState('ready');
       } catch {
         setFeedState('error');
@@ -45,7 +49,7 @@ export function useDiscoverEvents() {
         setIsRefreshing(false);
       }
     },
-    [locationReady],
+    [locationReady, selectedLocation.cityId],
   );
 
   const refreshForActivation = useCallback(() => {
