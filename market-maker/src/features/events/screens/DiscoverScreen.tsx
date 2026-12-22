@@ -151,7 +151,7 @@ export function DiscoverScreen() {
 
   if (feedState === 'loading' && upcomingEvents.length === 0) {
     return (
-      <SafeAreaView className="flex-1 bg-canvas">
+      <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-canvas">
         <StatusBar barStyle="dark-content" />
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator color={colors.secondary} />
@@ -163,7 +163,7 @@ export function DiscoverScreen() {
 
   if (feedState === 'error' && upcomingEvents.length === 0) {
     return (
-      <SafeAreaView className="flex-1 bg-canvas">
+      <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-canvas">
         <StatusBar barStyle="dark-content" />
         {listHeader}
         <View className="mx-[22px] flex-1 items-center justify-center rounded-2xl border border-line bg-white p-6">
@@ -184,7 +184,7 @@ export function DiscoverScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-canvas">
+    <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-canvas">
       <StatusBar barStyle="dark-content" />
       <FlatList
         data={visibleEvents}

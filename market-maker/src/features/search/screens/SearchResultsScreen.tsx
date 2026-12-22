@@ -14,6 +14,7 @@ import { ArrowLeft, CalendarDays, MapPin, Search, SlidersHorizontal, X } from 'l
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { colors } from '@/constants/theme';
+import { useEventBookmarks } from '@/features/session/hooks/useEventBookmarks';
 import { EventCard } from '@/features/events/components/EventCard';
 import type { EventCategory } from '@/features/events/types';
 import { useLocationStore } from '@/features/location/stores/locationStore';
@@ -66,22 +67,13 @@ export function SearchResultsScreen() {
     loadMore,
     retryNextPage,
   } = useSearchEvents(initialQuery);
-  const [savedIds, setSavedIds] = useState<Set<string>>(() => new Set());
+  const { savedIds, toggleSaved } = useEventBookmarks();
   const [datePickerVisible, setDatePickerVisible] = useState(false);
   const hasActiveFilters =
     criteria.query.trim().length > 0 || criteria.category !== 'All' || criteria.dateRange !== null;
   const dateLabel = criteria.dateRange
     ? (criteria.datePreset ?? formatDateRangeLabel(criteria.dateRange))
     : 'Select Date';
-
-  function toggleSaved(id: string) {
-    setSavedIds((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
 
   function goHome() {
     if (router.canGoBack()) router.back();
@@ -194,7 +186,7 @@ export function SearchResultsScreen() {
         renderItem={({ item }) => (
           <EventCard
             event={item}
-            saved={savedIds.has(item.id)}
+            saved={savedIds.includes(item.id)}
             onToggleSaved={() => toggleSaved(item.id)}
           />
         )}

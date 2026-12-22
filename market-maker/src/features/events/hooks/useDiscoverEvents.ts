@@ -9,6 +9,7 @@ import {
   listDiscoverableEvents,
 } from '../data/events';
 import type { MarketEvent } from '../types';
+import { useEventBookmarks } from '@/features/session/hooks/useEventBookmarks';
 import { useLocationStore } from '@/features/location/stores/locationStore';
 
 const PAGE_SIZE = 3;
@@ -23,7 +24,7 @@ export function useDiscoverEvents() {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [feedState, setFeedState] = useState<FeedState>('loading');
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [saved, setSaved] = useState<string[]>([]);
+  const { savedIds: saved, toggleSaved } = useEventBookmarks();
   const [currentTime, setCurrentTime] = useState(() => new Date());
   const [isFocused, setIsFocused] = useState(false);
   const [isAppActive, setIsAppActive] = useState(AppState.currentState === 'active');
@@ -110,12 +111,6 @@ export function useDiscoverEvents() {
     if (feedState !== 'ready' || !hasMore) return;
     setVisibleCount((current) => Math.min(current + PAGE_SIZE, upcomingEvents.length));
   }, [feedState, hasMore, upcomingEvents.length]);
-
-  function toggleSaved(id: string) {
-    setSaved((current) =>
-      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
-    );
-  }
 
   return {
     categories: eventCategories,
