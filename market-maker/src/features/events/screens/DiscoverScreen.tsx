@@ -12,31 +12,13 @@ import {
   View,
 } from 'react-native';
 import { router } from 'expo-router';
-import {
-  ArrowRight,
-  CalendarDays,
-  Heart,
-  House,
-  MapPin,
-  Search,
-  UserRound,
-} from 'lucide-react-native';
+import { ArrowRight, MapPin, Search } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import type { LucideIcon } from 'lucide-react-native';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { colors } from '@/constants/theme';
 import { EventCard } from '../components/EventCard';
 import { FeaturedEventCard } from '../components/FeaturedEventCard';
 import { useDiscoverEvents } from '../hooks/useDiscoverEvents';
-
-const tabs = [
-  { label: 'Discover', icon: House },
-  { label: 'Saved', icon: Heart },
-  { label: 'My events', icon: CalendarDays },
-  { label: 'Profile', icon: UserRound },
-] satisfies readonly { label: string; icon: LucideIcon }[];
-
-type TabLabel = (typeof tabs)[number]['label'];
 
 export function DiscoverScreen() {
   const {
@@ -54,7 +36,6 @@ export function DiscoverScreen() {
     refresh,
     selectedLocation,
   } = useDiscoverEvents();
-  const [activeTab, setActiveTab] = useState<TabLabel>('Discover');
   const [searchQuery, setSearchQuery] = useState('');
   const searchInputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
@@ -77,13 +58,6 @@ export function DiscoverScreen() {
             Find your next{'\n'}pop-up.
           </Text>
         </View>
-        <Pressable
-          className="h-[42px] w-[42px] items-center justify-center rounded-full border border-line bg-[#F0E7EA]"
-          accessibilityRole="button"
-          accessibilityLabel="Open your profile"
-        >
-          <Text className="text-[13px] font-bold text-black">JZ</Text>
-        </Pressable>
       </View>
       <View className="mb-[22px] mt-3.5 flex-row items-center">
         <View className="mr-1.5">
@@ -175,37 +149,6 @@ export function DiscoverScreen() {
     </View>
   );
 
-  const tabBar = (
-    <View className="flex-row justify-around border-t border-line bg-white pb-2 pt-2">
-      {tabs.map(({ label, icon }) => {
-        const active = label === activeTab;
-        return (
-          <Pressable
-            key={label}
-            onPress={() => setActiveTab(label)}
-            className="min-h-11 min-w-[65px] items-center justify-center px-1.5"
-            accessibilityRole="button"
-            accessibilityState={{ selected: active }}
-          >
-            <View className="h-[23px] justify-center">
-              <AppIcon
-                icon={icon}
-                size={19}
-                color={active ? colors.black : colors.muted}
-                fill={label === 'Saved' && active ? colors.rose : 'none'}
-              />
-            </View>
-            <Text
-              className={`text-[9px] font-semibold ${active ? 'font-extrabold text-black' : 'text-muted'}`}
-            >
-              {label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-
   if (feedState === 'loading' && upcomingEvents.length === 0) {
     return (
       <SafeAreaView className="flex-1 bg-canvas">
@@ -214,7 +157,6 @@ export function DiscoverScreen() {
           <ActivityIndicator color={colors.secondary} />
           <Text className="mt-3 text-sm text-secondary">Finding local pop-ups…</Text>
         </View>
-        {tabBar}
       </SafeAreaView>
     );
   }
@@ -237,7 +179,6 @@ export function DiscoverScreen() {
             <Text className="text-xs font-bold text-white">Try again</Text>
           </Pressable>
         </View>
-        {tabBar}
       </SafeAreaView>
     );
   }
@@ -294,7 +235,6 @@ export function DiscoverScreen() {
           />
         }
       />
-      {tabBar}
     </SafeAreaView>
   );
 }
