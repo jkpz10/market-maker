@@ -47,6 +47,59 @@ export const selectCurrentBusiness = (state: SessionState) =>
 export const selectSavedIds = (state: SessionState) =>
   state.accountId ? (state.bookmarks[state.accountId] ?? emptyIds) : emptyIds;
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isBusinessCategory(value: unknown): value is BusinessCategory {
+  return (
+    value === 'Food' ||
+    value === 'Drinks' ||
+    value === 'Non-food' ||
+    value === 'Supplier' ||
+    value === 'Catering'
+  );
+}
+
+function restoreSession(persisted: unknown, current: SessionState): SessionState {
+  if (!isRecord(persisted)) return current;
+  const accountId = mockAccounts.find((account) => account.id === persisted.accountId)?.id ?? null;
+  const businesses: SessionState['businesses'] = {};
+  const lastWorkspace: SessionState['lastWorkspace'] = {};
+  const persistedBusinesses = isRecord(persisted.businesses)
+    ? persisted.businesses
+    : current.businesses;
+  const persistedWorkspaces = isRecord(persisted.lastWorkspace) ? persisted.lastWorkspace : {};
+  for (const account of mockAccounts) {
+    const business = persistedBusinesses[account.id];
+    const expectedId = account.id === 'dual-role' ? 'business-river-coffee' : 'business-personal';
+    if (
+      isRecord(business) &&
+      typeof business.id === 'string' &&
+      (business.id === expectedId || business.id === `business-${account.id}`) &&
+      typeof business.name === 'string' &&
+      business.name.trim() &&
+      isBusinessCategory(business.category)
+    ) {
+      businesses[account.id] = {
+        id: business.id,
+        name: business.name,
+        category: business.category,
+      };
+    }
+    if (persistedWorkspaces[account.id] === 'merchant' && businesses[account.id])
+      lastWorkspace[account.id] = 'merchant';
+    else lastWorkspace[account.id] = 'attendee';
+  }
+  const workspace = !accountId
+    ? 'guest'
+    : persisted.workspace === 'merchant' && businesses[accountId]
+      ? 'merchant'
+      : 'attendee';
+  if (accountId && workspace !== 'guest') lastWorkspace[accountId] = workspace;
+  return { ...current, accountId, workspace, businesses, lastWorkspace };
+}
+
 export function createSessionStore(storage?: StateStorage) {
   return create<SessionState>()(
     persist(
@@ -155,6 +208,7 @@ export function createSessionStore(storage?: StateStorage) {
           businesses,
           lastWorkspace,
         }),
+        merge: restoreSession,
         onRehydrateStorage: (state) => () => state.setHasHydrated(),
       },
     ),

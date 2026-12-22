@@ -17,7 +17,11 @@ export function MockSignInScreen({ modal = false, onSignedIn }: Props) {
 
   useFocusEffect(
     useCallback(() => {
-      return cancelPendingAction;
+      const focusedAction = useSessionStore.getState().pendingAction;
+      return () => {
+        if (focusedAction && useSessionStore.getState().pendingAction === focusedAction)
+          cancelPendingAction();
+      };
     }, [cancelPendingAction]),
   );
 

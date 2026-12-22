@@ -59,3 +59,37 @@ test('mock account deletion clears its data without affecting another account', 
   store.getState().signIn('dual-role');
   assert.deepEqual(selectSavedIds(store.getState()), ['sunday-social']);
 });
+
+test('mock workspace restores only for a valid account with an owned business', () => {
+  function createPersistedSession(state) {
+    const storage = {
+      getItem: () => JSON.stringify({ state, version: 0 }),
+      setItem: () => undefined,
+      removeItem: () => undefined,
+    };
+    return createSessionStore(storage);
+  }
+  const merchant = createPersistedSession({
+    accountId: 'dual-role',
+    workspace: 'merchant',
+    businesses: {
+      'dual-role': { id: 'business-river-coffee', name: 'River Coffee Cart', category: 'Drinks' },
+    },
+  });
+  assert.equal(merchant.getState().hasHydrated, true);
+  assert.equal(merchant.getState().workspace, 'merchant');
+  assert.equal(selectCurrentBusiness(merchant.getState()).id, 'business-river-coffee');
+  assert.deepEqual(selectSavedIds(merchant.getState()), []);
+  const wrongOwner = createPersistedSession({
+    accountId: 'personal',
+    workspace: 'merchant',
+    businesses: {
+      personal: { id: 'business-river-coffee', name: 'Other business', category: 'Drinks' },
+    },
+  });
+  assert.equal(wrongOwner.getState().workspace, 'attendee');
+  assert.equal(selectCurrentBusiness(wrongOwner.getState()), undefined);
+  const invalid = createPersistedSession({ accountId: 'unknown', workspace: 'merchant' });
+  assert.equal(invalid.getState().accountId, null);
+  assert.equal(invalid.getState().workspace, 'guest');
+});
