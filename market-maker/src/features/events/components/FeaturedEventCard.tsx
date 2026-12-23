@@ -1,16 +1,15 @@
-import { tz } from '@date-fns/tz';
-import { format } from 'date-fns';
 import { Pressable, Text, View } from 'react-native';
 import { Heart } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { colors } from '@/constants/theme';
 import type { MarketEvent } from '../types';
+import { formatEventDateRange } from '../utils/dateRange';
 
 type Props = { event: MarketEvent; saved: boolean; onToggleSaved: () => void };
 
 export function FeaturedEventCard({ event, saved, onToggleSaved }: Props) {
-  const date = format(event.startAt, 'MMM d', { in: tz(event.timeZone) });
+  const date = formatEventDateRange(event);
   return (
     <View className="mr-3 w-[310px] overflow-hidden rounded-[19px] border border-line bg-white">
       <Pressable
