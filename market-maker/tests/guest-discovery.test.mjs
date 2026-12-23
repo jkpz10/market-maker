@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { formatEventDateRange } from '../src/features/events/utils/dateRange.ts';
+import { eventMatchesDateRange } from '../src/features/search/services/dateRange.ts';
 import {
   DEFAULT_DISCOVERY_LOCATION,
   failNextEventLoad,
@@ -104,4 +106,42 @@ test('mock repository can fail once and subsequent retries recover', async () =>
   failNextEventLoad();
   await assert.rejects(listPublishedEvents(), /Unable to load mock events/);
   assert.ok((await listPublishedEvents()).every(({ status }) => status === 'published'));
+});
+
+test('four-day markets show their full schedule, overlap the final day and end at the actual cutoff', () => {
+  const market = events.find(({ id }) => id === 'current-multi-day-market');
+  assert.equal(formatEventDateRange(market), 'Jun 16–Jun 19');
+  const finalDay = new Date('2026-06-19T04:00:00.000Z');
+  const range = { startDate: '2026-06-19', endDate: '2026-06-19' };
+  assert.ok(getDiscoverSections([market], finalDay, city, cityId).currentEvents.includes(market));
+  assert.equal(
+    eventMatchesDateRange(market.startAt, market.endAt, range, market.timeZone, finalDay),
+    true,
+  );
+  assert.equal(getEventIntakeStatus(market, finalDay), 'closed');
+  const end = new Date(market.endAt);
+  assert.equal(getDiscoverSections([market], end, city, cityId).currentEvents.length, 0);
+  assert.equal(
+    eventMatchesDateRange(market.startAt, market.endAt, range, market.timeZone, end),
+    false,
+  );
+});
+
+test('card date ranges respect the event timezone and include years when they differ', () => {
+  assert.equal(
+    formatEventDateRange({
+      startAt: '2026-12-31T16:00:00Z',
+      endAt: '2027-01-01T05:00:00Z',
+      timeZone: 'Asia/Manila',
+    }),
+    'Jan 1',
+  );
+  assert.equal(
+    formatEventDateRange({
+      startAt: '2026-12-31T08:00:00Z',
+      endAt: '2027-01-03T08:00:00Z',
+      timeZone: 'Asia/Manila',
+    }),
+    'Dec 31, 2026–Jan 3, 2027',
+  );
 });

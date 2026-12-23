@@ -6,15 +6,13 @@ import { router } from 'expo-router';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { colors } from '@/constants/theme';
 import type { MarketEvent } from '../types';
+import { formatEventDateRange } from '../utils/dateRange';
 
 type Props = { event: MarketEvent; saved: boolean; onToggleSaved: () => void };
 
 export function EventCard({ event, saved, onToggleSaved }: Props) {
   const eventTimeZone = { in: tz(event.timeZone) };
-  const startDateLabel = format(event.startAt, 'MMM d', eventTimeZone);
-  const endDateLabel = format(event.endAt, 'MMM d', eventTimeZone);
-  const dateLabel =
-    startDateLabel === endDateLabel ? startDateLabel : `${startDateLabel}–${endDateLabel}`;
+  const dateLabel = formatEventDateRange(event);
   return (
     <View className="mb-2 flex-row rounded-2xl border border-line bg-white p-2.5">
       <Pressable
