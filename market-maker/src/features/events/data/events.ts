@@ -1,4 +1,5 @@
-import { TZDate } from '@date-fns/tz';
+import { tz } from '@date-fns/tz';
+import { addDays, addHours, getISODay, set, startOfWeek } from 'date-fns';
 import type { EventFilter, EventIntakeStatus, MarketEvent } from '../types';
 
 export const eventCategories: EventFilter[] = ['All', 'Food', 'Drinks', 'Non-food'];
@@ -74,14 +75,9 @@ const futureFixtures: FixtureFields[] = [
 ];
 
 function atLocalTime(anchor: Date, days: number, hour: number): Date {
-  const date = new TZDate(anchor.getTime(), DEFAULT_DISCOVERY_LOCATION.timeZone);
-  date.setDate(date.getDate() + days);
-  date.setHours(hour, 0, 0, 0);
-  return new Date(date.getTime());
-}
-
-function shiftHours(date: Date, hours: number): Date {
-  return new Date(date.getTime() + hours * 3_600_000);
+  const date = addDays(anchor, days, { in: tz(DEFAULT_DISCOVERY_LOCATION.timeZone) });
+  const localTime = set(date, { hours: hour, minutes: 0, seconds: 0, milliseconds: 0 });
+  return new Date(localTime.getTime());
 }
 
 function makeFixture(fields: FixtureFields, start: Date, end: Date): MarketEvent {
@@ -113,11 +109,11 @@ function makeFixture(fields: FixtureFields, start: Date, end: Date): MarketEvent
 }
 
 export function getFixtureEvents(now = fixtureAnchor): MarketEvent[] {
-  const weekday = (new TZDate(now.getTime(), DEFAULT_DISCOVERY_LOCATION.timeZone).getDay() + 6) % 7;
+  const weekday = getISODay(now, { in: tz(DEFAULT_DISCOVERY_LOCATION.timeZone) }) - 1;
   const friday = atLocalTime(now, Math.max(0, 4 - weekday), 17);
   const sunday = atLocalTime(now, 6 - weekday, 10);
-  const firstStart = friday > now ? friday : shiftHours(now, 1);
-  const secondStart = sunday > firstStart ? sunday : shiftHours(firstStart, 1);
+  const firstStart = friday > now ? friday : addHours(now, 1);
+  const secondStart = sunday > firstStart ? sunday : addHours(firstStart, 1);
   const starts = [
     firstStart,
     secondStart,
@@ -140,8 +136,8 @@ export function getFixtureEvents(now = fixtureAnchor): MarketEvent[] {
         accent: '#E7DFFF',
         tag: 'Happening now',
       },
-      lunchIsActive ? lunchStart : shiftHours(now, -0.5),
-      lunchIsActive ? lunchEnd : shiftHours(now, 1.5),
+      lunchIsActive ? lunchStart : addHours(now, -0.5),
+      lunchIsActive ? lunchEnd : addHours(now, 1.5),
     ),
     makeFixture(
       {
@@ -158,7 +154,7 @@ export function getFixtureEvents(now = fixtureAnchor): MarketEvent[] {
       atLocalTime(now, 1, 18),
     ),
     ...futureFixtures.map((fields, index) =>
-      makeFixture(fields, starts[index], shiftHours(starts[index], 4)),
+      makeFixture(fields, starts[index], addHours(starts[index], 4)),
     ),
     makeFixture(
       {
@@ -188,12 +184,12 @@ export function getFixtureEvents(now = fixtureAnchor): MarketEvent[] {
         status: 'cancelled',
       },
       firstStart,
-      shiftHours(firstStart, 2),
+      addHours(firstStart, 2),
     ),
     makeFixture(
       { ...futureFixtures[1], id: 'draft-market', title: 'Draft fixture', status: 'draft' },
       firstStart,
-      shiftHours(firstStart, 2),
+      addHours(firstStart, 2),
     ),
     makeFixture(
       {
@@ -206,7 +202,7 @@ export function getFixtureEvents(now = fixtureAnchor): MarketEvent[] {
         place: 'Iligan City Plaza',
       },
       firstStart,
-      shiftHours(firstStart, 4),
+      addHours(firstStart, 4),
     ),
   ];
 }
@@ -285,12 +281,8 @@ export function getCurrentWeekEvents(
   locationId?: string,
 ): MarketEvent[] {
   return list.filter((event) => {
-    const start = new TZDate(now.getTime(), event.timeZone);
-    start.setHours(0, 0, 0, 0);
-    const weekday = (start.getDay() + 6) % 7;
-    start.setDate(start.getDate() - weekday);
-    const end = new TZDate(start.getTime(), event.timeZone);
-    end.setDate(start.getDate() + 7);
+    const start = startOfWeek(now, { in: tz(event.timeZone), weekStartsOn: 1 });
+    const end = addDays(start, 7);
     const startAt = new Date(event.startAt);
     const endAt = new Date(event.endAt);
     const matchesCity = locationId
