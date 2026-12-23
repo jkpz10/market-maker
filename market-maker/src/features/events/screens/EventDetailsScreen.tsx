@@ -1,3 +1,5 @@
+import { tz } from '@date-fns/tz';
+import { format } from 'date-fns';
 import type { ReactNode } from 'react';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
@@ -20,17 +22,6 @@ const headerOptions = {
   headerBackTitle: 'Back',
   headerBackButtonDisplayMode: 'generic',
 } as const;
-
-function formatDateTime(value: string, timeZone: string) {
-  return new Intl.DateTimeFormat('en-PH', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone,
-  }).format(new Date(value));
-}
 
 export function EventDetailsScreen({ renderActions }: Props) {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -56,6 +47,8 @@ export function EventDetailsScreen({ renderActions }: Props) {
     );
   }
 
+  const eventTimeZone = { in: tz(event.timeZone) };
+  const dateTimePattern = 'EEE, MMM d, h:mm a';
   const counts = [
     { label: 'Submitted', value: event.applicationCounts.submitted },
     { label: 'Accepted', value: event.applicationCounts.accepted },
@@ -90,8 +83,8 @@ export function EventDetailsScreen({ renderActions }: Props) {
             <View className="flex-1 gap-1">
               <Text className="text-sm font-bold text-black">Schedule</Text>
               <Text selectable className="text-sm text-secondary">
-                {formatDateTime(event.startAt, event.timeZone)} –{' '}
-                {formatDateTime(event.endAt, event.timeZone)}
+                {format(event.startAt, dateTimePattern, eventTimeZone)} –{' '}
+                {format(event.endAt, dateTimePattern, eventTimeZone)}
               </Text>
               <Text className="text-xs text-secondary">{event.timeZone}</Text>
             </View>
@@ -151,7 +144,7 @@ export function EventDetailsScreen({ renderActions }: Props) {
           </Text>
           {intake !== 'closed' && (
             <Text className="text-xs text-secondary">
-              Apply by {formatDateTime(event.applicationDeadline, event.timeZone)}
+              Apply by {format(event.applicationDeadline, dateTimePattern, eventTimeZone)}
             </Text>
           )}
         </View>

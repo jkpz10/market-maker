@@ -1,3 +1,5 @@
+import { tz } from '@date-fns/tz';
+import { format } from 'date-fns';
 import { Pressable, Text, View } from 'react-native';
 import { Heart } from 'lucide-react-native';
 import { router } from 'expo-router';
@@ -8,16 +10,9 @@ import type { MarketEvent } from '../types';
 type Props = { event: MarketEvent; saved: boolean; onToggleSaved: () => void };
 
 export function EventCard({ event, saved, onToggleSaved }: Props) {
-  const startAt = new Date(event.startAt);
-  const endAt = new Date(event.endAt);
-  const dateFormatter = new Intl.DateTimeFormat('en-PH', {
-    month: 'short',
-    day: 'numeric',
-    timeZone: event.timeZone,
-  });
-  const eventTimeZone = { timeZone: event.timeZone };
-  const startDateLabel = dateFormatter.format(startAt);
-  const endDateLabel = dateFormatter.format(endAt);
+  const eventTimeZone = { in: tz(event.timeZone) };
+  const startDateLabel = format(event.startAt, 'MMM d', eventTimeZone);
+  const endDateLabel = format(event.endAt, 'MMM d', eventTimeZone);
   const dateLabel =
     startDateLabel === endDateLabel ? startDateLabel : `${startDateLabel}–${endDateLabel}`;
   return (
@@ -33,13 +28,13 @@ export function EventCard({ event, saved, onToggleSaved }: Props) {
           style={{ backgroundColor: event.accent }}
         >
           <Text className="text-[8px] font-extrabold tracking-wider text-secondary">
-            {startAt.toLocaleDateString('en', { weekday: 'short', ...eventTimeZone }).toUpperCase()}
+            {format(event.startAt, 'EEE', eventTimeZone).toUpperCase()}
           </Text>
           <Text className="mt-1 text-[28px] font-bold leading-[31px] text-black">
-            {new Intl.DateTimeFormat('en', { day: 'numeric', ...eventTimeZone }).format(startAt)}
+            {format(event.startAt, 'd', eventTimeZone)}
           </Text>
           <Text className="text-[9px] font-extrabold tracking-widest text-secondary">
-            {startAt.toLocaleDateString('en', { month: 'short', ...eventTimeZone }).toUpperCase()}
+            {format(event.startAt, 'MMM', eventTimeZone).toUpperCase()}
           </Text>
         </View>
         <View className="flex-1 justify-center py-0.5 pl-3">
