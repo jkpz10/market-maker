@@ -24,7 +24,7 @@ Today the organizer pieces together forms, spreadsheets, floor plans and social 
 | Person | Capabilities | Boundary |
 |---|---|---|
 | Attendee | Browse active and upcoming events, view participating brands, save visits and get directions | Public profiles and aggregate availability only |
-| Merchant | Reuse a business profile, apply, track status, view invitations and join accepted-event threads | Own applications, documents, decisions, balances and authorized threads |
+| Merchant | Reuse a business profile, express or withdraw interest, apply, track status, view invitations and join accepted-event threads | Own applications, documents, decisions, balances and authorized threads |
 | Organizer | Draft, copy and manage events, configure forms, review merchants and coordinate participants | Own markets only. Publishing requires a verified organizer profile |
 | Reviewer | Review a verification request and record a decision | Trusted access separate from the applicant. No self-verification |
 
@@ -90,6 +90,22 @@ Use bright placeholders for missing covers. Test empty, loading, failure and ret
 
 For S04, preview the content rules and mock listing report and moderation workflow before the live publishing story.
 
+### One event per weekend
+
+Treat each independently bookable date range as one event. For example, December 18–20 is one three-day pop-up. For December 25–27, the organizer copies the setup into a fresh draft and sets the new dates and deadline.
+
+Merchants choose the weekend in discovery. Show the selected dates on the application and receipt without asking “Which weekend will you join?” again. A business joining both weekends submits two applications. It can be waitlisted for December 18–20 and accepted for December 25–27. Filling or closing either event leaves the other event’s capacity, waitlist and decisions unchanged.
+
+### Merchant interest before confirmation
+
+**Sprint 4.5 · Should Have · Mock workflow.** A verified organizer can open applications directly or first publish **Gathering interest** for one tentative date range and area. Show tentative listings to merchants browsing by date and location. Keep drafts private and attendee discovery limited to confirmed events.
+
+A merchant can select **Interested** or withdraw without completing a form. Count each business once for those dates. A save is a personal bookmark. Only the organizer sees the interest total against an optional positive target, such as **17 of 20 businesses interested**. Show applicants, accepted merchants and remaining slots separately. Interest never changes capacity.
+
+The organizer can wait, close the proposal or confirm the dates and open applications on the same event once the details are complete. Reaching a target leaves the decision with the organizer. Changed dates require fresh confirmation from each business. A copied weekend starts with zero responses.
+
+When applications open, merchants review the final terms and select **Apply**. Interest alone creates no application, waitlist entry, stall hold, payment obligation or access to participant updates.
+
 ### Merchant application and review
 
 - Open event details to see host, schedule, location, rules, categories, setup instructions, charges, deadline and section availability. Show aggregate submitted, accepted, waitlisted and secured counts. Total submissions include applications that later change status. Never add those counts together as unique people.
@@ -134,10 +150,11 @@ These are planned records and constraints. Implement migrations with the corresp
 | locations, events | Organizer and city references, venue coordinates, publication state, independent start and end timestamps, venue time zone, cutoff, fee and required downpayment. Separate visibility from enrollment. |
 | sections, stalls | Section belongs to one event. Each stall belongs to one section. Enforce unique label per event and consistent section references. |
 | form_versions, form_fields | Event, version and typed field definitions with required flags. Retain versions used by submissions. |
-| applications, answers, equipment, permit_files, decision_history | One application per event and business. Reference submitted version, requested section and preference. Store submitted values separately from mutable profiles. |
+| applications, answers, equipment, permit_files, decision_history | One application per event and business. Use the selected event ID even when two weekends share a title and venue. Reference submitted version, requested section and preference. Store submitted values separately from mutable profiles. |
 | payment_invitations, payment_entries | Reference application, section and actor. Unique active invitation per application. Restrict instructions to recipient and owner. Deduplicate writes by operation key. |
 | section_reservations, stall_assignments | One active secured place per application. Enforce same event and section, one active occupant per stall and one final stall per reservation. |
 | announcements, replies, read_receipts | Thread inherits event from the parent. Track each reader's progress independently. |
+| event_interests | Unique business, event and schedule version. Only the business controls its response. Only the event owner can read totals. Reject stale writes and exclude withdrawn responses. Store the optional target on the event. |
 | portfolio_items, saved_events | Public assets are explicitly published. Unique account and event pair for saves. |
 | Content reports, moderation decisions, blocks | Restrict reporter identity and reports to authorized reviewers. Record removal and suspension actions. Persist blocks across sessions. |
 
@@ -152,7 +169,7 @@ Index by city/publication/start, organizer/event, event/application state, secti
 
 ## 5. Delivery and release evidence
 
-Budget 17 of 20 hours each week for delivery and verification, with three hours for defects and interruptions. Reforecast after Sprints 2 and 3. The original 26-week baseline after Sprint 1 (17 mock and 9 live) excludes the additional App Store compliance stories, real-world trial, remediation and store review. Reforecast the affected sprints before commitment and preserve the weekly buffer. Use the same scenarios for mock and live checks. Record evidence separately.
+Budget 17 of 20 hours each week for delivery and verification, with three hours for defects and interruptions. Reforecast after Sprints 2 and 3. The revised 27-week baseline after Sprint 1 (18 mock including Sprint 4.5 and 9 live) excludes live interest (S20A, to size after live profiles), additional App Store compliance stories, real-world trial, remediation and store review. Reforecast the affected sprints before commitment and preserve the weekly buffer. Use the same scenarios for mock and live checks. Record evidence separately.
 
 **Trial.** One verified Cagayan de Oro organizer runs two overlapping markets on iOS and Android. Target at least 70% of all applications across channels submitted and reviewed in Market Maker. Compare reconciliation time with a similar prior market. Track fallbacks to forms, spreadsheets and chat, and ask whether the organizer would repeat. Require zero duplicate bookings and zero cross-event disclosures.
 

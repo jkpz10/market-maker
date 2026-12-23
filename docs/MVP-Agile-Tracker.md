@@ -4,7 +4,7 @@ Sprint 1 shipped. Preserve its [historical board and acceptance criteria](#sprin
 
 ## Planning rules
 
-- S1.5A–C share one navigation sprint. S02 through S26 identify the weekly stories for Sprints 2 through 26. Each story states the sprint goal. All start in **Backlog** with owner **unassigned** and no known blockers beyond listed prerequisites. Assign an owner and record new blockers with unblocking actions before commitment.
+- S1.5A–C share one navigation sprint. S02 through S26 identify the weekly stories for Sprints 2 through 26. Sprint 4.5 adds one mock week between S04 and S05. Size live interest separately after S20. Each story states the sprint goal. All start in **Backlog** with owner **unassigned** and no known blockers beyond listed prerequisites. Assign an owner and record new blockers with unblocking actions before commitment.
 - Each week allows 17 hours for delivery, QA and review plus 3 hours of buffer (15% of 20 hours). Points are initial Fibonacci estimates. App Store compliance stories are additional Must-priority slices assigned to their related milestones. Reforecast before Ready, scheduling additional weeks as needed. Reforecast after S02 and S03 using actual delivery. Split stories above eight points or beyond capacity before commitment.
 - Sprint 1.5 and S02–S17 use one typed mock service, stable IDs, fake documents, switchable identities, controlled time and simulated failures. Test with overlapping Cagayan de Oro markets, separate hosts and repeat stall labels. Keep shipped discovery routes intact.
 - S18–S26 repeat the relevant checks against Supabase. Each live slice includes migrations, typed pg_graphql operations, RLS denial tests and device checks. Keep mock and live evidence separate. Follow [Git Flow](GIT_FLOW.md) and record review, tests, deployment to the target environment and verified criteria before Done.
@@ -68,7 +68,7 @@ As a merchant or supplier, I want to switch from personal browsing to my busines
 | --- | --- | --- | ---: |
 | Extend two existing markets with different rosters and failure modes | frontend | Sprint 1.5 fixtures | 3 |
 | Add organizer entry and event switcher | frontend | Fixtures | 3 |
-| Link event counts to filtered mock lists | frontend | Switcher | 4 |
+| Show seeded interest and link application counts to filtered mock lists | frontend | Switcher | 4 |
 | Handle empty data, delayed results and retry | frontend | Lists | 2 |
 | Verify both markets, accessibility and discovery regressions on iOS and Android | QA | Dashboard states | 3 |
 | Review changes and record acceptance evidence | QA | Device checks | 2 |
@@ -85,6 +85,7 @@ As an organizer, I want to switch between event dashboards so that I can find wh
 - **Given** missing permits, balances and pending stalls, **When** I tap a count, **Then** the list matches that event and count.
 - **Given** a failed fetch, **When** I retry, **Then** loading resolves to the selected event’s data or its empty state.
 - **Given** a delayed Saturday response, **When** Sunday opens first, **Then** Saturday never replaces Sunday.
+- **Given** two weekends, **When** I switch dashboards, **Then** seeded counts for interested businesses, applicants, accepted merchants and remaining slots stay separate. Interest and acceptance alone leave capacity unchanged.
 
 ### S03 — Draft a market
 
@@ -96,6 +97,7 @@ As an organizer, I want to save and reuse drafts so that I can plan repeat event
 - **Given** an existing event, **When** I copy it, **Then** the draft excludes merchants, payments and posts.
 - **Given** a same-day or multi-day schedule (including at least four calendar days), **When** I save and reopen the draft, **Then** its independent start and end dates/times and venue time zone are preserved.
 - **Given** an end at or before the start, **When** I save, **Then** the form explains the error and retains edits.
+- **Given** December 18–20, **When** I copy the event for December 25–27, **Then** I set fresh dates and a deadline on a new event ID with no interest, applications or bookings. The interest target may be blank or a positive whole number.
 
 ### S04 — Verified publishing
 
@@ -107,6 +109,29 @@ As an organizer, I want to preview and publish after verification so that mercha
 - **Given** a verified profile, **When** I publish a previewed draft, **Then** only the selected event becomes visible.
 - **Given** a failed publish, **When** I retry, **Then** the draft produces one listing.
 - **Given** a mock objectionable listing or report, **When** I use the safety controls, **Then** publication is held or a simulated report reaches the authorized reviewer.
+- **Given** a verified organizer, **When** I preview publication, **Then** I can open applications directly or choose Gathering interest with tentative dates and an area. Both paths require verification and moderation.
+
+### S04.5 — Merchant interest (Sprint 4.5)
+
+**Should · 5 points** · Depends on S04 · Mock data
+
+As an organizer, I want to compare interest across proposed weekends so I can decide which dates to confirm. As a merchant, I want to signal availability before filling out an application.
+
+- **Given** a tentative listing, **When** merchants search by area and date, **Then** they see Gathering interest and Interested. Private drafts remain hidden and attendee discovery excludes tentative listings.
+- **Given** one business, **When** it taps Interested twice or retries, **Then** it counts once for that event. Withdrawal removes one response. A failed change retains the last saved state and offers retry. Saves never affect interest.
+- **Given** a target of 20, **When** the count moves from 19 to 20, **Then** the organizer sees progress and can wait, confirm or close. With no target, show the count alone. Only the organizer can proceed.
+- **Given** a change of dates, **When** the new dates appear, **Then** only reconfirmed responses count. Closing stops responses. Other weekends remain independent.
+- **Given** confirmed details, **When** the organizer opens applications, **Then** the same listing shows Apply. Demonstrate the handoff only. S08–S09 handle actual submission. Interest grants no application, waitlist entry, stall, payment invitation or access to private updates.
+
+| Mock delivery and evidence | Hours |
+| --- | ---: |
+| Model two weekends, responses, failures and date changes | 3 |
+| Merchant discovery, interest and withdrawal | 4 |
+| Organizer progress, confirmation and closure | 4 |
+| Test retries, role boundaries and weekend isolation on iOS and Android | 4 |
+| Review and record a walkthrough from 19 to 20 and back to 19 | 2 |
+
+Reserve the remaining 3 hours as buffer. S05 can proceed independently.
 
 ### S05 — Venue plan
 
@@ -127,6 +152,7 @@ As an organizer, I want to choose my registration questions so that I can replac
 - **Given** profile fields, text and choices, **When** I preview, **Then** the form matches the selected fields.
 - **Given** a required permit, **When** I preview, **Then** the upload is marked required.
 - **Given** an existing submission, **When** I edit the form, **Then** the old version still displays the original answers.
+- **Given** a weekend listing, **When** I preview its form, **Then** the dates appear once without a weekend question. The organizer can request a category, business logo, product and booth photos, and agreement acknowledgments.
 
 ### S07 — Reusable profile
 
@@ -137,6 +163,7 @@ As a merchant, I want to prefill my details and equipment so that I can avoid re
 - **Given** a supplier or caterer profile, **When** I start a form, **Then** business name, category and email prefill.
 - **Given** two 600 W devices, **When** I preview, **Then** the equipment name, quantity and watts per item appear without totals or electrical checks.
 - **Given** a submitted profile snapshot, **When** I edit my profile, **Then** the earlier submission stays unchanged.
+- **Given** a requested social handle and equipment list, **When** I reuse my profile, **Then** I can review the handle and declared wattage before submitting.
 
 ### S08 — Stall preference
 
@@ -147,6 +174,7 @@ As a merchant, I want to choose a preferred stall during application so that I c
 - **Given** a published market, **When** I open details, **Then** I see the venue map, rules, fees, cutoff and counts.
 - **Given** a preference for A1, **When** I review, **Then** Section A appears with a notice that the organizer assigns the final stall.
 - **Given** another preference for A1, **When** I choose it too, **Then** neither application locks A1.
+- **Given** two weekend layouts, **When** I open a listing, **Then** I see that weekend’s booth options, fee, inclusions and power limit where supplied.
 
 ### S09 — Application receipt
 
@@ -157,6 +185,7 @@ As a merchant, I want to submit permits and view My Events so that I can track t
 - **Given** a required permit, **When** its upload fails, **Then** answers remain editable and submission stays blocked.
 - **Given** a successful upload, **When** I retry submission, **Then** My Events shows a single receipt and status.
 - **Given** an open form, **When** the deadline or event start arrives first, **Then** intake closes while active public details remain visible.
+- **Given** a business applying to both weekends, **When** I open My Events, **Then** each receipt shows its own dates and status.
 
 ### S10 — Review queue
 
@@ -168,6 +197,7 @@ As an organizer, I want to review and decide on applications so that I can manag
 - **Given** an incomplete answer, **When** I request edits, **Then** the merchant sees what to correct.
 - **Given** a pending request, **When** I accept or decline, **Then** My Events shows the decision and acceptance leaves the section pending.
 - **Given** a failed decision, **When** I reopen the queue, **Then** the last saved status remains.
+- **Given** two weekend queues, **When** I accept a business for one weekend, **Then** its other application and both events’ secured counts stay unchanged.
 
 ### S11 — Waitlist and invitations
 
@@ -276,6 +306,16 @@ As a merchant, I want to load a saved profile and live form so that I can apply 
 - **Given** a published event, **When** I open it on another device, **Then** the venue, sections and current form match.
 - **Given** a saved profile, **When** I start an application, **Then** eligible answers prefill.
 - **Given** a different organizer, **When** they attempt a form edit, **Then** the server rejects the write.
+
+### S20A — Live merchant interest
+
+**Should · Estimate separately before Ready** · Depends on S04.5, S19A and S20. Schedule after live profiles without displacing required work.
+
+As an organizer, I want reliable interest totals across devices so I can decide whether to proceed.
+
+- **Given** concurrent pg_graphql requests, **When** a business responds twice, **Then** the database counts one response per event, schedule version and business. Reject stale or closed requests.
+- **Given** RLS tests, **When** another business tries to change a response or another host requests totals, **Then** access is denied. Only the owning organizer sees aggregate demand. Keep individual responses private.
+- **Given** two devices, **When** a merchant withdraws or dates change, **Then** refreshed totals reflect only current interest. Repeat S04.5 checks and verify account deletion removes responses.
 
 ### S21 — Private applications
 
