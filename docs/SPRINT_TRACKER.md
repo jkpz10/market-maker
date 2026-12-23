@@ -28,9 +28,9 @@ Sprint 1.5 is one additional week shared by three stories, followed by the organ
 
 | Sprint | Feature | Branch | Worktree Path | Status | Acceptance Criteria |
 |---|---|---|---|---|---|
-| Sprint 1.5 | [S1.5A · guest discovery · #17](https://github.com/jkpz10/market-maker/pull/17) | `feature/guest-discovery` | `.worktrees/guest-discovery` | PR Open (develop) | Browse mock active, featured and upcoming markets, open details and return to filtered results. |
-| Sprint 1.5 | S1.5B · attendee saves | `feature/attendee-saves` | `.worktrees/attendee-saves` | In Review | Resume Save after mock sign-in, synchronize hearts and isolate bookmarks on logout; preview privacy, support and account deletion settings. |
-| Sprint 1.5 | S1.5C · merchant workspace | `feature/merchant-workspace` | `.worktrees/merchant-workspace` | Backlog | Switch roles, preview an opportunity and inspect only the current business's seeded applications. |
+| Sprint 1.5 | [S1.5A · guest discovery · #17](https://github.com/jkpz10/market-maker/pull/17) | `feature/guest-discovery` | `.worktrees/guest-discovery` | PR Open (main) · [#20 (draft)](https://github.com/jkpz10/market-maker/pull/20) | Browse mock active, featured and upcoming markets, open details and return to filtered results. |
+| Sprint 1.5 | [S1.5B · attendee saves · #18](https://github.com/jkpz10/market-maker/pull/18) | `feature/attendee-saves` | `.worktrees/attendee-saves` | PR Open (develop) | Resume Save after mock sign-in, synchronize hearts and isolate bookmarks on logout; preview privacy, support and account deletion settings. |
+| Sprint 1.5 | [S1.5C · merchant workspace · #19](https://github.com/jkpz10/market-maker/pull/19) | `feature/merchant-workspace` | `.worktrees/merchant-workspace` | PR Open (develop) · draft, depends on #18 | Switch roles, preview an opportunity and inspect only the current business's seeded applications. |
 | Sprint 2 | S02 · organizer dashboard | `feature/organizer-dashboard` | `.worktrees/organizer-dashboard` | Backlog | Switch between overlapping markets and filter tasks without mixing rosters. |
 | Sprint 3 | S03 · event drafts | `feature/event-drafts` | `.worktrees/event-drafts` | Backlog | Save or copy a draft without copying participants, payments or posts. Reject invalid dates. |
 | Sprint 4 | S04 · verified publishing | `feature/verified-publishing` | `.worktrees/verified-publishing` | Backlog | Only a verified organizer can publish. A failed publish preserves the draft. Preview listing filtering, reporting and moderation. |
