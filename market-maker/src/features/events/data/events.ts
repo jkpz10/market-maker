@@ -1,14 +1,6 @@
-import type { EventCategory, EventFilter, MarketEvent } from '../types';
-
-type FixtureEvent = Omit<MarketEvent, 'startAt' | 'endAt' | 'city' | 'locationId' | 'timeZone'> & {
-  startDayOffset: number;
-  durationDays: number;
-  startOffsetMinutes?: number;
-  endOffsetMinutes?: number;
-  city?: string;
-  locationId?: string;
-  timeZone?: string;
-};
+import { tz } from '@date-fns/tz';
+import { addDays, addHours, getISODay, set, startOfWeek } from 'date-fns';
+import type { EventFilter, EventIntakeStatus, MarketEvent } from '../types';
 
 export const eventCategories: EventFilter[] = ['All', 'Food', 'Drinks', 'Non-food'];
 export const DEFAULT_DISCOVERY_LOCATION = {
@@ -19,256 +11,248 @@ export const DEFAULT_DISCOVERY_LOCATION = {
 
 const fixtureAnchor = new Date();
 
-const fixtureEvents: FixtureEvent[] = [
-  {
-    id: 'current-market',
-    title: 'CDO Weekend Market',
-    organizer: 'Habi Collective',
-    startDayOffset: 0,
-    durationDays: 1,
-    startOffsetMinutes: -30,
-    endOffsetMinutes: 90,
-    place: 'Centrio Ayala Mall',
-    fee: '₱1,500',
-    categories: ['Food', 'Drinks'],
-    accent: '#E7DFFF',
-    tag: 'Happening now',
-    status: 'published',
-  },
-  {
-    id: 'current-multi-day-market',
-    title: 'Riverside Makers Weekend',
-    organizer: 'Local Loop Events',
-    startDayOffset: -1,
-    durationDays: 1,
-    startOffsetMinutes: -24 * 60,
-    endOffsetMinutes: 24 * 60,
-    place: 'Gast Park, Uptown',
-    fee: '₱900',
-    categories: ['Non-food', 'Drinks'],
-    accent: '#D7F3D8',
-    tag: 'Happening now',
-    status: 'published',
-  },
+type FixtureFields = Pick<MarketEvent, 'id' | 'title' | 'place' | 'fee' | 'categories' | 'accent'> &
+  Partial<MarketEvent>;
+
+const futureFixtures: FixtureFields[] = [
   {
     id: 'weekend-market',
-    title: 'The Weekend Market',
-    organizer: 'Habi Collective',
-    startDayOffset: 1,
-    durationDays: 2,
+    title: 'Friday Makers Night',
     place: 'Centrio Ayala Mall',
     fee: '₱1,500',
     categories: ['Food', 'Drinks', 'Non-food'],
     accent: '#E7DFFF',
-    tag: 'Applications open',
-    status: 'published',
+    applicationCounts: { submitted: 12, accepted: 8, waitlisted: 2, secured: 5 },
   },
   {
     id: 'sunday-social',
-    title: 'Sunday Social Club',
-    organizer: 'Good Day CDO',
-    startDayOffset: 2,
-    durationDays: 1,
+    title: 'Sunday Coffee Fair',
     place: 'The Loop, Limketkai',
     fee: '₱1,200',
     categories: ['Drinks', 'Non-food'],
     accent: '#FFE3C6',
-    tag: 'Applications open',
-    status: 'published',
   },
   {
     id: 'night-market',
     title: 'Night Market Sessions',
-    organizer: 'Local Loop Events',
-    startDayOffset: 4,
-    durationDays: 2,
     place: 'Gast Park, Uptown',
     fee: '₱1,000',
     categories: ['Food', 'Drinks'],
     accent: '#DCE5FF',
-    tag: 'Applications open',
-    status: 'published',
   },
   {
     id: 'makers-on-the-green',
     title: 'Makers on the Green',
-    organizer: 'Habi Collective',
-    startDayOffset: 6,
-    durationDays: 1,
     place: 'Centrio Ayala Mall',
     fee: '₱900',
     categories: ['Non-food'],
     accent: '#D7F3D8',
-    tag: 'Applications open',
-    status: 'published',
   },
   {
     id: 'coffee-and-crafts',
     title: 'Coffee & Crafts Weekend',
-    organizer: 'Good Day CDO',
-    startDayOffset: 9,
-    durationDays: 2,
     place: 'The Loop, Limketkai',
     fee: '₱1,300',
     categories: ['Drinks', 'Non-food'],
     accent: '#FFE7D2',
-    tag: 'Applications open',
-    status: 'published',
   },
   {
     id: 'local-bites',
     title: 'Local Bites Market',
-    organizer: 'City Market Co.',
-    startDayOffset: 12,
-    durationDays: 1,
     place: 'Divisoria Plaza',
     fee: '₱1,000',
     categories: ['Food'],
     accent: '#FFE0DF',
-    tag: 'Applications open',
-    status: 'published',
   },
   {
     id: 'sunset-market',
     title: 'Sunset Market Social',
-    organizer: 'Local Loop Events',
-    startDayOffset: 16,
-    durationDays: 1,
     place: 'Gast Park, Uptown',
     fee: '₱1,200',
     categories: ['Food', 'Drinks'],
     accent: '#FFE3C6',
-    tag: 'Applications open',
-    status: 'published',
-  },
-  {
-    id: 'weekend-picnic',
-    title: 'Weekend Picnic Pop-up',
-    organizer: 'Habi Collective',
-    startDayOffset: 19,
-    durationDays: 2,
-    place: 'Centrio Ayala Mall',
-    fee: '₱1,500',
-    categories: ['Food', 'Non-food'],
-    accent: '#E7DFFF',
-    tag: 'Applications open',
-    status: 'published',
-  },
-  {
-    id: 'uptown-creative',
-    title: 'Uptown Creative Market',
-    organizer: 'City Market Co.',
-    startDayOffset: 23,
-    durationDays: 1,
-    place: 'SM CDO Uptown',
-    fee: '₱1,100',
-    categories: ['Non-food', 'Drinks'],
-    accent: '#DCE5FF',
-    tag: 'Applications open',
-    status: 'published',
-  },
-  {
-    id: 'food-finds',
-    title: 'Food Finds Friday',
-    organizer: 'Good Day CDO',
-    startDayOffset: 26,
-    durationDays: 1,
-    place: 'The Loop, Limketkai',
-    fee: '₱800',
-    categories: ['Food'],
-    accent: '#FFE0DF',
-    tag: 'Applications open',
-    status: 'published',
-  },
-  {
-    id: 'community-market',
-    title: 'Community Makers Market',
-    organizer: 'Habi Collective',
-    startDayOffset: 30,
-    durationDays: 2,
-    place: 'Centrio Ayala Mall',
-    fee: '₱1,250',
-    categories: ['Food', 'Non-food'],
-    accent: '#D7F3D8',
-    tag: 'Applications open',
-    status: 'published',
-  },
-  {
-    id: 'closed-market',
-    title: 'Previous Market',
-    organizer: 'Local Loop Events',
-    startDayOffset: -4,
-    durationDays: 1,
-    place: 'Gast Park, Uptown',
-    fee: '₱750',
-    categories: ['Food'],
-    accent: '#F4E5FF',
-    tag: 'Completed',
-    status: 'closed',
   },
 ];
 
-function addDays(date: Date, days: number): Date {
-  const result = new Date(date);
-  result.setDate(result.getDate() + days);
-  return result;
+function atLocalTime(anchor: Date, days: number, hour: number): Date {
+  const date = addDays(anchor, days, { in: tz(DEFAULT_DISCOVERY_LOCATION.timeZone) });
+  const localTime = set(date, { hours: hour, minutes: 0, seconds: 0, milliseconds: 0 });
+  return new Date(localTime.getTime());
 }
 
-function toIsoAtLocalTime(date: Date, hours: number, minutes = 0): string {
-  date.setHours(hours, minutes, 0, 0);
-  return date.toISOString();
+function makeFixture(fields: FixtureFields, start: Date, end: Date): MarketEvent {
+  const counts = fields.applicationCounts ?? {
+    submitted: 6,
+    accepted: 4,
+    waitlisted: 1,
+    secured: 3,
+  };
+  return {
+    organizer: 'Habi Collective',
+    city: DEFAULT_DISCOVERY_LOCATION.city,
+    locationId: DEFAULT_DISCOVERY_LOCATION.cityId,
+    timeZone: DEFAULT_DISCOVERY_LOCATION.timeZone,
+    startAt: start.toISOString(),
+    endAt: end.toISOString(),
+    description: 'A local market featuring independent businesses, good food and creative finds.',
+    rules: [
+      'Arrive before the scheduled opening.',
+      'Keep aisles clear and tidy your stall after closing.',
+    ],
+    applicationDeadline: start.toISOString(),
+    capacity: 10,
+    applicationCounts: counts,
+    tag: 'Applications open',
+    status: 'published',
+    ...fields,
+  };
 }
 
 export function getFixtureEvents(now = fixtureAnchor): MarketEvent[] {
-  const today = new Date(now);
-  today.setHours(0, 0, 0, 0);
-  const daysRemainingInWeek = 6 - ((today.getDay() + 6) % 7);
-  return fixtureEvents.map(
-    ({ startDayOffset, durationDays, startOffsetMinutes, endOffsetMinutes, ...event }) => {
-      const isTodayFeaturedFixture = event.id === 'weekend-market' || event.id === 'sunday-social';
-      const effectiveOffset = isTodayFeaturedFixture
-        ? 0
-        : event.id === 'night-market'
-          ? Math.min(2, daysRemainingInWeek)
-          : startDayOffset;
-      const startTime =
-        startOffsetMinutes !== undefined
-          ? new Date(now.getTime() + startOffsetMinutes * 60_000)
-          : isTodayFeaturedFixture
-            ? new Date(now.getTime() + (event.id === 'weekend-market' ? 60 : 120) * 60_000)
-            : addDays(today, effectiveOffset);
-      const durationEnd = addDays(startTime, durationDays - 1);
-      if (isTodayFeaturedFixture && durationDays === 1) {
-        durationEnd.setHours(durationEnd.getHours() + 3);
-      }
-      const startAt =
-        startOffsetMinutes !== undefined || isTodayFeaturedFixture
-          ? startTime.toISOString()
-          : toIsoAtLocalTime(startTime, 12);
-      const endAt =
-        endOffsetMinutes !== undefined
-          ? new Date(now.getTime() + endOffsetMinutes * 60_000).toISOString()
-          : isTodayFeaturedFixture
-            ? durationEnd.toISOString()
-            : toIsoAtLocalTime(durationEnd, 12);
-      return {
-        ...event,
-        startAt,
-        endAt,
-        city: event.city ?? DEFAULT_DISCOVERY_LOCATION.city,
-        locationId: event.locationId ?? DEFAULT_DISCOVERY_LOCATION.cityId,
-        timeZone: event.timeZone ?? DEFAULT_DISCOVERY_LOCATION.timeZone,
-      };
-    },
+  const weekday = getISODay(now, { in: tz(DEFAULT_DISCOVERY_LOCATION.timeZone) }) - 1;
+  const friday = atLocalTime(now, Math.max(0, 4 - weekday), 17);
+  const sunday = atLocalTime(now, 6 - weekday, 10);
+  const firstStart = friday > now ? friday : addHours(now, 1);
+  const secondStart = sunday > firstStart ? sunday : addHours(firstStart, 1);
+  const starts = [
+    firstStart,
+    secondStart,
+    ...Array.from({ length: 5 }, (_, index) => atLocalTime(now, 7 - weekday + index, 12)),
+  ];
+
+  const lunchStart = atLocalTime(now, 0, 10);
+  const lunchEnd = atLocalTime(now, 0, 14);
+  const lunchIsActive = lunchStart <= now && now < lunchEnd;
+
+  return [
+    makeFixture(
+      {
+        id: 'current-market',
+        title: 'Carmen Lunch Market',
+        organizer: 'City Market Co.',
+        place: 'Carmen Public Market',
+        fee: '₱1,500',
+        categories: ['Food', 'Drinks'],
+        accent: '#E7DFFF',
+        tag: 'Happening now',
+      },
+      lunchIsActive ? lunchStart : addHours(now, -0.5),
+      lunchIsActive ? lunchEnd : addHours(now, 1.5),
+    ),
+    makeFixture(
+      {
+        id: 'current-multi-day-market',
+        title: 'Riverfront Bazaar',
+        organizer: 'Local Loop Events',
+        place: 'Gast Park, Uptown',
+        fee: '₱900',
+        categories: ['Non-food', 'Drinks'],
+        accent: '#D7F3D8',
+        tag: 'Happening now',
+      },
+      atLocalTime(now, -1, 10),
+      atLocalTime(now, 2, 18),
+    ),
+    ...futureFixtures.map((fields, index) =>
+      makeFixture(fields, starts[index], addHours(starts[index], 4)),
+    ),
+    makeFixture(
+      {
+        ...futureFixtures[0],
+        id: 'closed-market',
+        title: 'Previous Market',
+        status: 'closed',
+        tag: 'Completed',
+      },
+      atLocalTime(now, -4, 12),
+      atLocalTime(now, -4, 17),
+    ),
+    makeFixture(
+      {
+        ...futureFixtures[0],
+        id: 'expired-market',
+        title: 'Expired fixture',
+      },
+      atLocalTime(now, -3, 12),
+      atLocalTime(now, -3, 17),
+    ),
+    makeFixture(
+      {
+        ...futureFixtures[1],
+        id: 'cancelled-market',
+        title: 'Cancelled fixture',
+        status: 'cancelled',
+      },
+      firstStart,
+      addHours(firstStart, 2),
+    ),
+    makeFixture(
+      { ...futureFixtures[1], id: 'draft-market', title: 'Draft fixture', status: 'draft' },
+      firstStart,
+      addHours(firstStart, 2),
+    ),
+    makeFixture(
+      {
+        ...futureFixtures[2],
+        id: 'iligan-market',
+        title: 'Iligan Weekend Market',
+        organizer: 'Iligan Local Makers',
+        city: 'Iligan',
+        locationId: 'geonames:1706288',
+        place: 'Iligan City Plaza',
+      },
+      firstStart,
+      addHours(firstStart, 4),
+    ),
+  ];
+}
+
+export function findPublicEvent(
+  list: MarketEvent[],
+  id: string,
+  now = new Date(),
+): MarketEvent | undefined {
+  return list.find(
+    (event) =>
+      event.id === id &&
+      (event.status === 'published' || event.status === 'closed') &&
+      Date.parse(event.endAt) > now.getTime(),
   );
 }
 
+export function getPublicEvent(id: string): MarketEvent | undefined {
+  return findPublicEvent(getFixtureEvents(), id);
+}
+
+export function getEventIntakeStatus(event: MarketEvent, now = new Date()): EventIntakeStatus {
+  const cutoff = Math.min(Date.parse(event.startAt), Date.parse(event.applicationDeadline));
+  if (event.status !== 'published' || !Number.isFinite(cutoff) || now.getTime() >= cutoff) {
+    return 'closed';
+  }
+  return event.applicationCounts.secured >= event.capacity ? 'waitlist' : 'open';
+}
+
+// A one-shot failure allows deterministic retry testing of the local repository.
+let nextLoadFails = false;
+
+export function failNextEventLoad(): void {
+  nextLoadFails = true;
+}
+
+async function loadFixtures(): Promise<MarketEvent[]> {
+  if (nextLoadFails) {
+    nextLoadFails = false;
+    throw new Error('Unable to load mock events.');
+  }
+  return getFixtureEvents();
+}
+
 export async function listPublishedEvents(): Promise<MarketEvent[]> {
-  return getFixtureEvents().filter((event) => event.status === 'published');
+  return (await loadFixtures()).filter((event) => event.status === 'published');
 }
 
 export async function listDiscoverableEvents(): Promise<MarketEvent[]> {
-  return getFixtureEvents().filter(
+  return (await loadFixtures()).filter(
     (event) => event.status === 'published' || event.status === 'closed',
   );
 }
@@ -280,8 +264,7 @@ export function filterEvents(
 ): MarketEvent[] {
   const term = search.trim().toLocaleLowerCase();
   return list.filter((event) => {
-    const categoryMatch =
-      category === 'All' || event.categories.includes(category as EventCategory);
+    const categoryMatch = category === 'All' || event.categories.includes(category);
     const searchMatch =
       !term ||
       `${event.title} ${event.organizer} ${event.place} ${event.city}`
@@ -297,13 +280,9 @@ export function getCurrentWeekEvents(
   city?: string,
   locationId?: string,
 ): MarketEvent[] {
-  const start = new Date(now);
-  start.setHours(0, 0, 0, 0);
-  const weekday = (start.getDay() + 6) % 7;
-  start.setDate(start.getDate() - weekday);
-  const end = new Date(start);
-  end.setDate(start.getDate() + 7);
   return list.filter((event) => {
+    const start = startOfWeek(now, { in: tz(event.timeZone), weekStartsOn: 1 });
+    const end = addDays(start, 7);
     const startAt = new Date(event.startAt);
     const endAt = new Date(event.endAt);
     const matchesCity = locationId
@@ -400,7 +379,7 @@ export function getUpcomingEvents(
       (event) =>
         event.status === 'published' &&
         (!locationId || event.locationId === locationId) &&
-        new Date(event.startAt) >= now,
+        new Date(event.startAt) > now,
     )
     .sort((left, right) => left.startAt.localeCompare(right.startAt));
 }

@@ -1,5 +1,5 @@
 import { AppState } from 'react-native';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import {
   eventCategories,
@@ -9,6 +9,7 @@ import {
   listDiscoverableEvents,
 } from '../data/events';
 import type { MarketEvent } from '../types';
+import { useEventBookmarks } from '@/features/session/hooks/useEventBookmarks';
 import { useLocationStore } from '@/features/location/stores/locationStore';
 
 const PAGE_SIZE = 3;
@@ -23,11 +24,12 @@ export function useDiscoverEvents() {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [feedState, setFeedState] = useState<FeedState>('loading');
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [saved, setSaved] = useState<string[]>([]);
+  const { savedIds: saved, toggleSaved } = useEventBookmarks();
   const [currentTime, setCurrentTime] = useState(() => new Date());
   const [isFocused, setIsFocused] = useState(false);
   const [isAppActive, setIsAppActive] = useState(AppState.currentState === 'active');
   const selectedLocation = useLocationStore((state) => state.selectedLocation);
+  const lastLoadedCity = useRef(selectedLocation.cityId);
 
   const loadEvents = useCallback(
     async (refresh = false) => {
@@ -37,7 +39,10 @@ export function useDiscoverEvents() {
       try {
         const result = await listDiscoverableEvents();
         setEvents(result);
-        setVisibleCount(PAGE_SIZE);
+        if (refresh || lastLoadedCity.current !== selectedLocation.cityId) {
+          setVisibleCount(PAGE_SIZE);
+          lastLoadedCity.current = selectedLocation.cityId;
+        }
         setFeedState('ready');
       } catch {
         setFeedState('error');
@@ -45,7 +50,7 @@ export function useDiscoverEvents() {
         setIsRefreshing(false);
       }
     },
-    [locationReady],
+    [locationReady, selectedLocation.cityId],
   );
 
   const refreshForActivation = useCallback(() => {
@@ -106,12 +111,6 @@ export function useDiscoverEvents() {
     if (feedState !== 'ready' || !hasMore) return;
     setVisibleCount((current) => Math.min(current + PAGE_SIZE, upcomingEvents.length));
   }, [feedState, hasMore, upcomingEvents.length]);
-
-  function toggleSaved(id: string) {
-    setSaved((current) =>
-      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
-    );
-  }
 
   return {
     categories: eventCategories,

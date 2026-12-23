@@ -1,0 +1,216 @@
+import { create } from 'zustand';
+import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+import type {
+  BusinessCategory,
+  MockAccount,
+  MockAccountId,
+  MockBusiness,
+  PendingAction,
+  Workspace,
+} from '../types';
+
+export const mockAccounts: readonly MockAccount[] = [
+  { id: 'personal', name: 'Alex Reyes', initials: 'AR' },
+  { id: 'dual-role', name: 'Sam Cruz', initials: 'SC' },
+];
+
+const initialBusinesses = {
+  'dual-role': { id: 'business-river-coffee', name: 'River Coffee Cart', category: 'Drinks' },
+} satisfies Partial<Record<MockAccountId, MockBusiness>>;
+
+const emptyIds: string[] = [];
+
+type SessionState = {
+  accountId: MockAccountId | null;
+  workspace: Workspace;
+  businesses: Partial<Record<MockAccountId, MockBusiness>>;
+  lastWorkspace: Partial<Record<MockAccountId, Exclude<Workspace, 'guest'>>>;
+  bookmarks: Partial<Record<MockAccountId, string[]>>;
+  pendingAction: PendingAction | null;
+  hasHydrated: boolean;
+  setHasHydrated: () => void;
+  setPendingAction: (action: PendingAction) => void;
+  cancelPendingAction: () => void;
+  signIn: (accountId: MockAccountId) => PendingAction | null;
+  signOut: () => void;
+  setWorkspace: (workspace: Exclude<Workspace, 'guest'>) => void;
+  completeMerchantSetup: (name: string, category: BusinessCategory) => void;
+  toggleSaved: (eventId: string) => void;
+  deleteMockAccount: () => void;
+};
+
+export const selectCurrentAccount = (state: SessionState) =>
+  mockAccounts.find((account) => account.id === state.accountId);
+export const selectWorkspace = (state: SessionState) => state.workspace;
+export const selectCurrentBusiness = (state: SessionState) =>
+  state.accountId ? state.businesses[state.accountId] : undefined;
+export const selectSavedIds = (state: SessionState) =>
+  state.accountId ? (state.bookmarks[state.accountId] ?? emptyIds) : emptyIds;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isBusinessCategory(value: unknown): value is BusinessCategory {
+  return (
+    value === 'Food' ||
+    value === 'Drinks' ||
+    value === 'Non-food' ||
+    value === 'Supplier' ||
+    value === 'Catering'
+  );
+}
+
+function restoreSession(persisted: unknown, current: SessionState): SessionState {
+  if (!isRecord(persisted)) return current;
+  const accountId = mockAccounts.find((account) => account.id === persisted.accountId)?.id ?? null;
+  const businesses: SessionState['businesses'] = {};
+  const lastWorkspace: SessionState['lastWorkspace'] = {};
+  const persistedBusinesses = isRecord(persisted.businesses)
+    ? persisted.businesses
+    : current.businesses;
+  const persistedWorkspaces = isRecord(persisted.lastWorkspace) ? persisted.lastWorkspace : {};
+  for (const account of mockAccounts) {
+    const business = persistedBusinesses[account.id];
+    const expectedId = account.id === 'dual-role' ? 'business-river-coffee' : 'business-personal';
+    if (
+      isRecord(business) &&
+      typeof business.id === 'string' &&
+      (business.id === expectedId || business.id === `business-${account.id}`) &&
+      typeof business.name === 'string' &&
+      business.name.trim() &&
+      isBusinessCategory(business.category)
+    ) {
+      businesses[account.id] = {
+        id: business.id,
+        name: business.name,
+        category: business.category,
+      };
+    }
+    if (persistedWorkspaces[account.id] === 'merchant' && businesses[account.id])
+      lastWorkspace[account.id] = 'merchant';
+    else lastWorkspace[account.id] = 'attendee';
+  }
+  const workspace = !accountId
+    ? 'guest'
+    : persisted.workspace === 'merchant' && businesses[accountId]
+      ? 'merchant'
+      : 'attendee';
+  if (accountId && workspace !== 'guest') lastWorkspace[accountId] = workspace;
+  return { ...current, accountId, workspace, businesses, lastWorkspace };
+}
+
+export function createSessionStore(storage?: StateStorage) {
+  return create<SessionState>()(
+    persist(
+      (set, get) => ({
+        accountId: null,
+        workspace: 'guest',
+        businesses: initialBusinesses,
+        lastWorkspace: {},
+        bookmarks: {},
+        pendingAction: null,
+        hasHydrated: !storage,
+        setHasHydrated: () => set({ hasHydrated: true }),
+        setPendingAction: (pendingAction) => set({ pendingAction }),
+        cancelPendingAction: () => set({ pendingAction: null }),
+        signIn: (accountId) => {
+          const { pendingAction, lastWorkspace, businesses, bookmarks } = get();
+          const workspace =
+            lastWorkspace[accountId] === 'merchant' && businesses[accountId]
+              ? 'merchant'
+              : 'attendee';
+          const savedIds = bookmarks[accountId] ?? emptyIds;
+          set({
+            accountId,
+            workspace,
+            pendingAction: null,
+            bookmarks:
+              pendingAction?.type === 'save'
+                ? {
+                    ...bookmarks,
+                    [accountId]: savedIds.includes(pendingAction.eventId)
+                      ? savedIds
+                      : [...savedIds, pendingAction.eventId],
+                  }
+                : bookmarks,
+          });
+          return pendingAction;
+        },
+        signOut: () => set({ accountId: null, workspace: 'guest', pendingAction: null }),
+        setWorkspace: (workspace) => {
+          const { accountId, businesses, lastWorkspace } = get();
+          if (!accountId || (workspace === 'merchant' && !businesses[accountId])) return;
+          set({ workspace, lastWorkspace: { ...lastWorkspace, [accountId]: workspace } });
+        },
+        completeMerchantSetup: (name, category) => {
+          const { accountId, businesses, lastWorkspace } = get();
+          if (!accountId || !name.trim()) return;
+          const existing = businesses[accountId];
+          set({
+            businesses: {
+              ...businesses,
+              [accountId]: {
+                id: existing?.id ?? `business-${accountId}`,
+                name: name.trim(),
+                category,
+              },
+            },
+            workspace: 'merchant',
+            lastWorkspace: { ...lastWorkspace, [accountId]: 'merchant' },
+          });
+        },
+        toggleSaved: (eventId) => {
+          const { accountId, bookmarks } = get();
+          if (!accountId) return;
+          const ids = bookmarks[accountId] ?? emptyIds;
+          set({
+            bookmarks: {
+              ...bookmarks,
+              [accountId]: ids.includes(eventId)
+                ? ids.filter((id) => id !== eventId)
+                : [...ids, eventId],
+            },
+          });
+        },
+        deleteMockAccount: () => {
+          const { accountId, bookmarks, lastWorkspace, businesses } = get();
+          if (!accountId) return;
+          const nextBookmarks = { ...bookmarks };
+          const nextWorkspaces = { ...lastWorkspace };
+          const nextBusinesses = { ...businesses };
+          delete nextBookmarks[accountId];
+          delete nextWorkspaces[accountId];
+          delete nextBusinesses[accountId];
+          set({
+            accountId: null,
+            workspace: 'guest',
+            pendingAction: null,
+            bookmarks: nextBookmarks,
+            lastWorkspace: nextWorkspaces,
+            businesses: nextBusinesses,
+          });
+        },
+      }),
+      {
+        name: 'market-maker-mock-session-v1',
+        storage: createJSONStorage(
+          () =>
+            storage ?? {
+              getItem: () => null,
+              setItem: () => undefined,
+              removeItem: () => undefined,
+            },
+        ),
+        partialize: ({ accountId, workspace, businesses, lastWorkspace }) => ({
+          accountId,
+          workspace,
+          businesses,
+          lastWorkspace,
+        }),
+        merge: restoreSession,
+        onRehydrateStorage: (state) => () => state.setHasHydrated(),
+      },
+    ),
+  );
+}
