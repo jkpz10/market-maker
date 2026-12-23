@@ -1,20 +1,35 @@
 import '../../global.css';
 
 import { Stack } from 'expo-router';
+import { ActivityIndicator, View } from 'react-native';
+import { colors } from '@/constants/theme';
+import { mockSessionEnabled } from '@/features/session/mockMode';
+import { useSessionStore } from '@/features/session/stores/sessionStore';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useInitialLocation } from '@/features/location/hooks/useInitialLocation';
 
 export default function RootLayout() {
   useInitialLocation();
+  const hasHydrated = useSessionStore((state) => state.hasHydrated);
 
   return (
     <SafeAreaProvider>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen
-          name="location"
-          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
-        />
-      </Stack>
+      {!hasHydrated ? (
+        <View className="flex-1 items-center justify-center bg-canvas">
+          <ActivityIndicator color={colors.secondary} accessibilityLabel="Restoring session" />
+        </View>
+      ) : (
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Protected guard={mockSessionEnabled}>
+            <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
+          </Stack.Protected>
+          <Stack.Screen
+            name="location"
+            options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+          />
+        </Stack>
+      )}
     </SafeAreaProvider>
   );
 }
