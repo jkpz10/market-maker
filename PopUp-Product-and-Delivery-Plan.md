@@ -127,16 +127,16 @@ The MVP should support one complete workflow: an organizer publishes an event; a
 
 Do not choose a revenue model until organizer and merchant interviews identify who receives enough value to pay and what existing costs the product replaces.
 
-### Discovery proposal · Check merchant interest before confirming dates
+### Sprint 4.5 · Check merchant interest before confirming dates
 
-This proposal is unscheduled. The current pilot requirements and sprint commitments stay unchanged.
+**Should Have · Backlog.** Use one mock week after verified publishing to test whether merchants and organizers can replace a channel poll with a tentative listing. Organizers with firm dates can open applications directly.
 
 **What organizers do today**
 
 - **Dear Market** advertised December 18–20 and December 25–27 through one Google Form. Merchants chose a weekend, checked a separate booth layout and messaged the organizer about availability. The ₱3,000 three-day fee, category limits, power requirements, photos and agreements illustrate the details merchants review before applying. [Separate weekend listings](PopUp-PRD.md#one-event-per-weekend) keep those details and applications tied to the right dates.
 - **The Village Mercato** polled its channel about December 18–20 in Uptown. The organizer set a target of 20 merchants before announcing the pop-up. One snapshot showed 53 positive votes. Later posts counted down from five slots to four, three and full, with individual confirmations still pending. The screenshots do not show how many voters secured booths.
 
-**Proposed workflow**
+**Planned workflow**
 
 1. A verified organizer shares a tentative date range and general area under **Gathering interest**. Merchants can find it by date and location. Private drafts stay hidden and attendee listings show only confirmed events.
 2. A merchant taps **Interested** without completing a booth application. Count each business once per event and let it withdraw. Saves and reactions do not count.
@@ -157,9 +157,9 @@ This proposal is unscheduled. The current pilot requirements and sprint commitme
 
 ### Organizer manages an event
 
-1. Create an event as a draft and add event details, rules, dates, price, and application questions.
+1. Create a separate draft per weekend. Optionally gather interest and compare counts before confirming dates, price, rules and application questions.
 2. Upload the layout and define stalls.
-3. Publish the event.
+3. Open applications on the confirmed listing.
 4. Review applications, merchant category, new/returning status, and history.
 5. Accept, hold, waitlist, or decline with an optional message.
 6. Assign stalls and post updates.
@@ -168,7 +168,7 @@ This proposal is unscheduled. The current pilot requirements and sprint commitme
 
 ## 6. Agile delivery roadmap
 
-Use one-week or two-week iterations. At the start of each iteration, choose a small outcome; at the end, demo it to at least one organizer or merchant. Maintain a prioritized backlog and revise it after each pilot conversation.
+Plan one week per goal with 17 delivery and review hours plus 3 hours of buffer. At the start of each iteration, choose a small outcome; at the end, demo it to at least one organizer or merchant. Maintain a prioritized backlog and revise it after each pilot conversation.
 
 ### Sprint 0 - foundation (complete)
 
@@ -220,46 +220,24 @@ For later Supabase integration, use `timestamptz` instants and a venue IANA time
 
 Combine organizer-entered local date/time with the venue's IANA timezone when saving, compare timestamps as instants, and display event times in the venue timezone. In future Supabase work, use a normalized locations table seeded from the same offline GeoNames catalog and filter by location ID before pagination. The story and Given/When/Then acceptance criteria are in `docs/MVP-Agile-Tracker.md`.
 
-### Sprint 2 - event details and application screens
+### Delivery sequence after Sprint 1
 
-- Add event detail, fixed application form, submit confirmation, and clear closed/deadline/duplicate/error states.
-- Add the signed-out apply gate and merchant sign-in/profile setup screens; after setup, return the merchant to the event they intended to apply to.
-- Use local fixtures and app state to validate the screen flow before backend integration.
+The [sprint tracker](docs/SPRINT_TRACKER.md) records status and the [backlog](docs/MVP-Agile-Tracker.md) defines acceptance checks. The baseline is 27 weeks after Sprint 1, with 18 mock weeks and 9 live weeks. Estimate live interest, additional compliance work and release trials separately. Reforecast after Sprints 2 and 3.
 
-**Exit:** A merchant can navigate from a discovery card through event review to an application confirmation in the prototype; a signed-out merchant can complete the mocked sign-in/profile setup and resume that flow.
-
-### Sprint 3 - Saved, My Events, and Profile screens
-
-- Add save/unsave and an empty state to Saved.
-- Add My Events application list and detail/status timeline, including organizer message and next action.
-- Add merchant Profile view/edit and account/role settings UI.
-- Continue to use typed local fixtures; keep Saved distinct from applied events.
-
-**Exit:** The merchant-facing screen map and navigation can be reviewed end to end with realistic states.
-
-### Sprint 4 - connect merchant screens to Supabase
-
-- Set up Supabase Auth, merchant profile, event discovery/detail, saved events, application submission, and My Events queries/mutations.
-- Add schema, migrations, indexes, RLS tests, pagination, storage policies, and reliable loading/error/offline handling.
-- Replace fixture services incrementally while preserving the approved screen behavior.
-
-**Exit:** A signed-in merchant can browse live events, save one, apply, and see their application through RLS-protected data.
-
-### Sprint 5 - organizer publish and application review
-
-- Organizer creates/publishes events and manages applicant decisions/messages.
-- Merchant sees the organizer's decision and event instructions in My Events.
-
-**Exit:** The organizer-to-merchant application decision loop works end to end with role permissions.
-
-### Sprint 6 - stalls, payment ledger, updates, and pilot polish
-
-- Upload a static layout, create named stalls, and assign accepted applicants.
-- Record installments and show balances/payment history.
-- Post event updates and refresh relevant merchant screens.
-- Complete accessibility, empty/error/offline states, performance/privacy review, and pilot readiness.
-
-**Exit:** Pilot users can complete the agreed event workflow with the app as the source of truth for applications and coordination.
+| Sprint | Demonstration |
+| --- | --- |
+| 1.5 | Keep guest discovery, attendee saves and the merchant workspace unchanged. |
+| 2 | Switch between markets and compare seeded interest, applications, accepted merchants and remaining slots. |
+| 3 | Copy an event for a new weekend with independent dates, deadline and optional interest target. Start with empty queues. |
+| 4 | Verify the host and preview both publication paths with moderation controls. |
+| **4.5** | **Gather merchant interest.** Show one response per business, withdrawal, target progress and manual confirmation or closure. Changing dates requires renewed interest. |
+| 5–7 | Configure layouts and forms. Reuse business details, social handles and equipment declarations. |
+| 8–10 | Review booth preferences, submit a dated application and track each weekend’s receipt and decision independently. |
+| 11–13 | Manage waitlists, payment invitations, installments and final stall assignments. |
+| 14–17 | Demonstrate announcements, replies, portfolios and saved visits. |
+| 18–20 | Connect authentication, verified publishing, profiles and forms to Supabase. |
+| After 20 · S20A | Size live interest separately. Check response ownership, private totals and retries across devices. |
+| 21–26 | Connect applications, payments, assignments, communication and discovery. Verify permissions and failure recovery before device trials. |
 
 ### After MVP
 
@@ -302,6 +280,7 @@ Use PostgreSQL tables and foreign keys. Supabase Auth owns login identities; pub
 - `saved_events`: merchant profile, event, and saved timestamp; unique merchant/event pair and owner-only RLS.
 - `organizer_profiles`: owner user ID, organizer name, contact.
 - `events`: organizer profile, title/description, venue/address, city/location, start/end/deadline (`timestamptz`), venue IANA timezone, accepted categories, capacity, fee/currency, rules/instructions, cover/layout storage path, lifecycle, timestamps. Index `(city, status, start_at, end_at)` for location-scoped discovery; use an end-time-leading partial index if query plans show it benefits the active-event predicate.
+- `event_interests` (S20A) records one response per business, event and schedule version. Only active responses for the current dates count toward the event’s optional target.
 - `applications`: event, merchant profile, status, merchant-visible message, timestamps. Enforce a unique event/merchant pair.
 - `application_notes`: application, organizer-only note, author, timestamp; RLS allows only the event owner.
 - `stalls`: event, label, location note, status; unique event/label.
