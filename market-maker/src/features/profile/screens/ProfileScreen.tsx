@@ -1,10 +1,19 @@
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { ArrowRight, CircleHelp, LogOut, ShieldCheck, Store, Trash2 } from 'lucide-react-native';
+import {
+  ArrowRight,
+  Check,
+  CircleHelp,
+  LogOut,
+  ShieldCheck,
+  Store,
+  Trash2,
+} from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { colors } from '@/constants/theme';
+import { cn } from '@/lib/cn';
 import {
   selectCurrentAccount,
   selectCurrentBusiness,
@@ -31,6 +40,34 @@ function ProfileAction({
       <AppIcon icon={icon} color={danger ? colors.rose : colors.secondary} />
       <Text className="flex-1 text-sm font-semibold text-black">{title}</Text>
       <AppIcon icon={ArrowRight} size={17} />
+    </Pressable>
+  );
+}
+
+function WorkspaceRow({
+  title,
+  selected,
+  onPress,
+}: {
+  title: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      className={cn('min-h-14 flex-row items-center gap-3 px-4 py-3', selected && 'bg-[#EAF2FA]')}
+    >
+      <Text className="flex-1 text-sm font-semibold text-black">{title}</Text>
+      {selected ? (
+        <View className="h-6 w-6 items-center justify-center rounded-full bg-[#4D7499]">
+          <AppIcon icon={Check} size={15} color={colors.paper} strokeWidth={2.5} />
+        </View>
+      ) : (
+        <Text className="text-xs text-secondary">Switch</Text>
+      )}
     </Pressable>
   );
 }
@@ -92,42 +129,44 @@ export function ProfileScreen() {
         </View>
         <View className="gap-2">
           <Text className="text-base font-bold text-black">Workspaces</Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ selected: workspace === 'attendee' }}
-            className="min-h-14 flex-row items-center justify-between rounded-2xl border border-line bg-white px-4"
-            onPress={() => {
-              setWorkspace('attendee');
-              goToDiscover();
-            }}
-          >
-            <Text className="text-sm font-semibold text-black">Personal</Text>
-            <Text className="text-xs text-secondary">
-              {workspace === 'attendee' ? 'Active' : 'Switch'}
-            </Text>
-          </Pressable>
-          {business ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ selected: workspace === 'merchant' }}
-              className="min-h-14 flex-row items-center justify-between rounded-2xl border border-line bg-white px-4"
+          <View className="overflow-hidden rounded-2xl border border-line bg-white">
+            <WorkspaceRow
+              title="Personal"
+              selected={workspace === 'attendee'}
               onPress={() => {
-                setWorkspace('merchant');
+                setWorkspace('attendee');
                 goToDiscover();
               }}
-            >
-              <Text className="text-sm font-semibold text-black">{business.name}</Text>
-              <Text className="text-xs text-secondary">
-                {workspace === 'merchant' ? 'Active' : 'Switch'}
-              </Text>
-            </Pressable>
-          ) : (
-            <ProfileAction
-              icon={Store}
-              title="Set up merchant business"
-              onPress={() => router.push('/business-setup')}
             />
-          )}
+            {business ? (
+              <>
+                <View className="h-px bg-line" />
+                <WorkspaceRow
+                  title={business.name}
+                  selected={workspace === 'merchant'}
+                  onPress={() => {
+                    setWorkspace('merchant');
+                    goToDiscover();
+                  }}
+                />
+              </>
+            ) : (
+              <>
+                <View className="h-px bg-line" />
+                <Pressable
+                  onPress={() => router.push('/business-setup')}
+                  accessibilityRole="button"
+                  className="min-h-14 flex-row items-center gap-3 px-4 py-3"
+                >
+                  <AppIcon icon={Store} />
+                  <Text className="flex-1 text-sm font-semibold text-black">
+                    Set up merchant business
+                  </Text>
+                  <AppIcon icon={ArrowRight} size={17} />
+                </Pressable>
+              </>
+            )}
+          </View>
         </View>
         <View className="gap-2">
           <Text className="text-base font-bold text-black">Account settings</Text>

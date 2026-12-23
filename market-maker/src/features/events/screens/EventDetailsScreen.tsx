@@ -13,6 +13,14 @@ type Props = {
   renderActions?: (event: MarketEvent, intake: EventIntakeStatus) => ReactNode;
 };
 
+const headerOptions = {
+  headerShown: true,
+  title: 'Market details',
+  headerTintColor: colors.black,
+  headerBackTitle: 'Back',
+  headerBackButtonDisplayMode: 'generic',
+} as const;
+
 function formatDateTime(value: string, timeZone: string) {
   return new Intl.DateTimeFormat('en-PH', {
     weekday: 'short',
@@ -32,7 +40,7 @@ export function EventDetailsScreen({ renderActions }: Props) {
   if (!event) {
     return (
       <SafeAreaView edges={['bottom']} className="flex-1 items-center justify-center bg-canvas p-6">
-        <Stack.Screen options={{ headerShown: true, title: 'Market details' }} />
+        <Stack.Screen options={headerOptions} />
         <Text className="text-lg font-bold text-black">Market unavailable</Text>
         <Text className="mt-2 text-center text-sm text-secondary">
           This market is no longer available to browse.
@@ -57,9 +65,7 @@ export function EventDetailsScreen({ renderActions }: Props) {
 
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-canvas">
-      <Stack.Screen
-        options={{ headerShown: true, title: 'Market details', headerTintColor: colors.black }}
-      />
+      <Stack.Screen options={headerOptions} />
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         contentContainerClassName="gap-5 px-[22px] pb-8 pt-4"
