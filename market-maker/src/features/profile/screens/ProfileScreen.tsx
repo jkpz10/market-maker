@@ -133,10 +133,7 @@ export function ProfileScreen() {
             <WorkspaceRow
               title="Personal"
               selected={workspace === 'attendee'}
-              onPress={() => {
-                setWorkspace('attendee');
-                goToDiscover();
-              }}
+              onPress={() => setWorkspace('attendee')}
             />
             {business ? (
               <>
@@ -144,10 +141,7 @@ export function ProfileScreen() {
                 <WorkspaceRow
                   title={business.name}
                   selected={workspace === 'merchant'}
-                  onPress={() => {
-                    setWorkspace('merchant');
-                    goToDiscover();
-                  }}
+                  onPress={() => setWorkspace('merchant')}
                 />
               </>
             ) : (
