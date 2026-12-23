@@ -1,3 +1,5 @@
+import { tz } from '@date-fns/tz';
+import { format } from 'date-fns';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { ArrowLeft, CalendarDays, ClipboardList, MapPin, Store } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,16 +16,10 @@ type Props = {
   onBack: () => void;
 };
 
-function formatDate(value: string, timeZone: string) {
-  return new Intl.DateTimeFormat('en-PH', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone,
-  }).format(new Date(value));
-}
-
 export function MerchantApplicationScreen({ event, business, application, intake, onBack }: Props) {
   const isClosed = !application && intake === 'closed';
+  const eventTimeZone = { in: tz(event.timeZone) };
+  const dateTimePattern = 'MMM d, yyyy, h:mm a';
   return (
     <SafeAreaView className="flex-1 bg-canvas">
       <ScrollView
@@ -63,10 +59,10 @@ export function MerchantApplicationScreen({ event, business, application, intake
               <AppIcon icon={CalendarDays} size={16} />
               <View className="flex-1">
                 <Text className="text-sm text-secondary" selectable>
-                  {formatDate(event.startAt, event.timeZone)}
+                  {format(event.startAt, dateTimePattern, eventTimeZone)}
                 </Text>
                 <Text className="text-sm text-secondary" selectable>
-                  to {formatDate(event.endAt, event.timeZone)}
+                  to {format(event.endAt, dateTimePattern, eventTimeZone)}
                 </Text>
               </View>
             </View>
