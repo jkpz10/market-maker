@@ -127,6 +127,22 @@ The MVP should support one complete workflow: an organizer publishes an event; a
 
 Do not choose a revenue model until organizer and merchant interviews identify who receives enough value to pay and what existing costs the product replaces.
 
+### Discovery proposal · Check merchant interest before confirming dates
+
+This proposal is unscheduled. The current pilot requirements and sprint commitments stay unchanged.
+
+**What organizers do today**
+
+- **Dear Market** advertised December 18–20 and December 25–27 through one Google Form. Merchants chose a weekend, checked a separate booth layout and messaged the organizer about availability. The ₱3,000 three-day fee, category limits, power requirements, photos and agreements illustrate the details merchants review before applying. [Separate weekend listings](PopUp-PRD.md#one-event-per-weekend) keep those details and applications tied to the right dates.
+- **The Village Mercato** polled its channel about December 18–20 in Uptown. The organizer set a target of 20 merchants before announcing the pop-up. One snapshot showed 53 positive votes. Later posts counted down from five slots to four, three and full, with individual confirmations still pending. The screenshots do not show how many voters secured booths.
+
+**Proposed workflow**
+
+1. A verified organizer shares a tentative date range and general area under **Gathering interest**. Merchants can find it by date and location. Private drafts stay hidden and attendee listings show only confirmed events.
+2. A merchant taps **Interested** without completing a booth application. Count each business once per event and let it withdraw. Saves and reactions do not count.
+3. The organizer sees the current count against an optional target, for example **17 of 20 businesses interested**. The organizer decides whether to confirm the dates, wait or close the proposal. Reaching the target triggers no automatic action. If dates change, ask businesses to reconfirm before counting them for the new dates.
+4. The organizer finalizes the details and opens applications on the same event. Interested merchants review the terms and explicitly choose **Apply**. Interest creates no application, waitlist entry, booth hold or payment obligation. Existing review and payment rules still apply.
+
 ## 5. Suggested user journeys
 
 ### Merchant applies
@@ -346,6 +362,12 @@ Measure these during the pilot before adding more features:
 6. Who can see event updates: all applicants, accepted merchants, or both?
 7. Is mobile-only organizer management sufficient for the pilot, or is a small web console needed for bulk review and layout setup?
 8. Which one organizer and event can serve as the pilot?
+
+### How useful is early interest?
+
+Ask organizers what would justify committing to a date. Would a total count be enough, or would they need a mix of merchant categories? Ask merchants which details they need before responding, especially the approximate venue and expected fee.
+
+For each confirmed date range, compare the businesses interested when applications opened with the subset that applied and the subset that secured a spot. Record proposals that did not proceed separately. Use the results to assess whether interest helps predict participation before adopting a target as a default.
 
 ## References
 

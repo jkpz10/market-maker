@@ -90,6 +90,12 @@ Use bright placeholders for missing covers. Test empty, loading, failure and ret
 
 For S04, preview the content rules and mock listing report and moderation workflow before the live publishing story.
 
+### One event per weekend
+
+Treat each independently bookable date range as one event. For example, December 18–20 is one three-day pop-up. For December 25–27, the organizer copies the setup into a fresh draft and sets the new dates and deadline.
+
+Merchants choose the weekend in discovery. Show the selected dates on the application and receipt without asking “Which weekend will you join?” again. A business joining both weekends submits two applications. It can be waitlisted for December 18–20 and accepted for December 25–27. Filling or closing either event leaves the other event’s capacity, waitlist and decisions unchanged.
+
 ### Merchant application and review
 
 - Open event details to see host, schedule, location, rules, categories, setup instructions, charges, deadline and section availability. Show aggregate submitted, accepted, waitlisted and secured counts. Total submissions include applications that later change status. Never add those counts together as unique people.
@@ -134,7 +140,7 @@ These are planned records and constraints. Implement migrations with the corresp
 | locations, events | Organizer and city references, venue coordinates, publication state, independent start and end timestamps, venue time zone, cutoff, fee and required downpayment. Separate visibility from enrollment. |
 | sections, stalls | Section belongs to one event. Each stall belongs to one section. Enforce unique label per event and consistent section references. |
 | form_versions, form_fields | Event, version and typed field definitions with required flags. Retain versions used by submissions. |
-| applications, answers, equipment, permit_files, decision_history | One application per event and business. Reference submitted version, requested section and preference. Store submitted values separately from mutable profiles. |
+| applications, answers, equipment, permit_files, decision_history | One application per event and business. Use the selected event ID even when two weekends share a title and venue. Reference submitted version, requested section and preference. Store submitted values separately from mutable profiles. |
 | payment_invitations, payment_entries | Reference application, section and actor. Unique active invitation per application. Restrict instructions to recipient and owner. Deduplicate writes by operation key. |
 | section_reservations, stall_assignments | One active secured place per application. Enforce same event and section, one active occupant per stall and one final stall per reservation. |
 | announcements, replies, read_receipts | Thread inherits event from the parent. Track each reader's progress independently. |
