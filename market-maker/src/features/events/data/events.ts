@@ -151,7 +151,7 @@ export function getFixtureEvents(now = fixtureAnchor): MarketEvent[] {
         tag: 'Happening now',
       },
       atLocalTime(now, -1, 10),
-      atLocalTime(now, 1, 18),
+      atLocalTime(now, 2, 18),
     ),
     ...futureFixtures.map((fields, index) =>
       makeFixture(fields, starts[index], addHours(starts[index], 4)),

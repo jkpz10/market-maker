@@ -22,7 +22,7 @@ As a guest, I want to explore local markets before signing in so that I can deci
 - **Given** the Wednesday fixtures, **When** I open Discover, **Then** two active markets and two weekly features appear without repeating active cards in Featured.
 - **Given** seven future markets, **When** I scroll Coming Up and search their common organizer, **Then** the initial pages contain three and six respectively and load the remaining items once.
 - **Given** a filtered search, **When** I inspect an event and go back, **Then** my query, filters, city and position remain intact.
-- **Given** an active market, **When** I view details, **Then** registration is closed and public information remains visible.
+- **Given** an active single-day or multi-day market, **When** I view its card and details, **Then** the schedule displays its actual date range, registration is closed and public information remains visible through the final end time.
 - **Given** a failed load, **When** I retry or change city, **Then** the current selection resolves to matching records or a clear empty view.
 
 ### S1.5B — Attendee sign-in and saves
@@ -94,7 +94,8 @@ As an organizer, I want to save and reuse drafts so that I can plan repeat event
 
 - **Given** a new draft, **When** I enter venue, map pin, schedule, rules, categories, fee and downpayment, **Then** reopening restores every field.
 - **Given** an existing event, **When** I copy it, **Then** the draft excludes merchants, payments and posts.
-- **Given** an end before the start, **When** I save, **Then** the form explains the error and retains edits.
+- **Given** a same-day or multi-day schedule (including at least four calendar days), **When** I save and reopen the draft, **Then** its independent start and end dates/times and venue time zone are preserved.
+- **Given** an end at or before the start, **When** I save, **Then** the form explains the error and retains edits.
 
 ### S04 — Verified publishing
 
