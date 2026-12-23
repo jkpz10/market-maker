@@ -42,6 +42,8 @@ One account can act as both merchant and organizer. Role switching changes navig
 | Search | Submit a nonblank keyword by arrow or keyboard, preserve it on the separate results screen, show totals, six initial results and pagination. Search by event, organizer or location. |
 | Filters | Keep category, inclusive custom dates, Today, Tomorrow, Saturday–Sunday and Next 7 Days in the selected city's time zone. Match overlapping schedules and exclude expired events. |
 
+**Event duration.** Organizers can run a single-day or multi-day market of any valid duration, including four-day markets and longer events. Each event has an independent start date/time, end date/time and venue time zone. Display the date range on event cards and the full schedule in details. Keep the same event active from its start until its final end time and searchable for overlapping dates. Applications close at the earlier of the deadline and first start.
+
 Use the existing minimal NativeWind design, safe areas, accessible controls, readable status text and peso formatting. Show loading, empty, retry and offline states. Preserve drafts after failed requests. Distinguish stale availability from a confirmed action.
 
 ### Sprint 1.5 · Navigation and role foundation
@@ -69,7 +71,7 @@ Reuse the Sprint 1 event model and eligibility helpers. Seed stable IDs and date
 
 | Discover section | Example fixtures | Expected behavior |
 |---|---|---|
-| Current Events | Carmen Lunch Market, 10 am–2 pm today. Riverfront Bazaar, Tuesday–Thursday. | Both are active. Lunch Market disappears at 2 pm. Neither repeats in Featured. |
+| Current Events | Carmen Lunch Market, 10 am–2 pm today. Riverfront Bazaar, Tuesday–Friday (four days). | Both are active. Lunch Market disappears at 2 pm. Neither repeats in Featured. |
 | Featured This Week | Friday Makers Night and Sunday Coffee Fair | Both appear in the weekly carousel. Seed an existing merchant application for Friday and leave Sunday open. |
 | Coming Up | The two future markets above plus five next-week events across food, drinks and crafts | Show three initially and the rest on scroll. Give all seven a common searchable organizer to exercise six results then pagination. |
 | Exclusion cases | A past market, a cancelled market, a draft and a different-city market | None appear in the selected city's public lists. A city with no matches has a clear empty state. |
@@ -81,8 +83,8 @@ Use bright placeholders for missing covers. Test empty, loading, failure and ret
 ### Organizer workspace
 
 1. Open Events and switch between markets. Filter by pending review, missing permit, outstanding balance, unassigned stall or unread update. Empty and failure states stay scoped to the selected market.
-2. Create, edit or copy a draft. Capture title, cover, venue address and map pin, local dates and times, deadline, accepted categories, rental fee, required downpayment, rules and setup instructions. Copy reusable settings without applicants, files submitted by merchants, transactions, assignments or messages.
-3. Preview and publish as a verified host. Reject invalid dates and inconsistent amounts. Keep failed drafts editable. Show a cancellation to affected users and stop further intake.
+2. Create, edit or copy a draft. Capture title, cover, venue address and map pin, independent local start and end dates/times (including multi-day spans), deadline, accepted categories, rental fee, required downpayment, rules and setup instructions. Copy reusable settings without applicants, files submitted by merchants, transactions, assignments or messages.
+3. Preview and publish as a verified host. Require the end timestamp to be strictly after the start and reject inconsistent amounts. Keep failed drafts editable. Show a cancellation to affected users and stop further intake.
 4. Attach a floor plan and define sections with individually labeled stalls. Keep the venue map for directions separate from this layout. Allow the same label in another event.
 5. Choose profile fields, short text, choices and required files. Preview the merchant form. Version changes so earlier answers retain their original meaning.
 
@@ -129,7 +131,7 @@ These are planned records and constraints. Implement migrations with the corresp
 | Records | Relationships and rules |
 |---|---|
 | profiles, user_roles, organizer_profiles, merchant_profiles | Link to Supabase Auth identity. Keep verification reviewer, decision and date protected from profile edits. |
-| locations, events | Organizer and city references, venue coordinates, publication state, start, end, cutoff, fee and required downpayment. Separate visibility from enrollment. |
+| locations, events | Organizer and city references, venue coordinates, publication state, independent start and end timestamps, venue time zone, cutoff, fee and required downpayment. Separate visibility from enrollment. |
 | sections, stalls | Section belongs to one event. Each stall belongs to one section. Enforce unique label per event and consistent section references. |
 | form_versions, form_fields | Event, version and typed field definitions with required flags. Retain versions used by submissions. |
 | applications, answers, equipment, permit_files, decision_history | One application per event and business. Reference submitted version, requested section and preference. Store submitted values separately from mutable profiles. |

@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   createPresetRange,
   eventMatchesDateRange,
+  formatDateRangeLabel,
   getDateRangeInterval,
   getMarkedRangeDays,
 } from '../src/features/search/services/dateRange.ts';
@@ -85,4 +86,17 @@ test('date filtering includes overlapping events and excludes expired or boundar
     ),
     false,
   );
+});
+
+test('date-only labels and calendar marking remain stable across leap day and year boundaries', () => {
+  assert.equal(formatDateRangeLabel({ startDate: '2028-02-29', endDate: '2028-02-29' }), 'Feb 29');
+  assert.equal(
+    formatDateRangeLabel({ startDate: '2026-12-31', endDate: '2027-01-01' }),
+    'Dec 31 – Jan 1',
+  );
+  assert.deepEqual(getMarkedRangeDays({ startDate: '2028-02-28', endDate: '2028-03-01' }), [
+    '2028-02-28',
+    '2028-02-29',
+    '2028-03-01',
+  ]);
 });

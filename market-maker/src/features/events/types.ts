@@ -2,6 +2,8 @@ export type EventCategory = 'Food' | 'Drinks' | 'Non-food';
 export type EventFilter = 'All' | EventCategory;
 export type EventStatus = 'published' | 'draft' | 'closed' | 'completed' | 'cancelled';
 
+export type EventIntakeStatus = 'open' | 'waitlist' | 'closed';
+
 export type MarketEvent = {
   id: string;
   title: string;
@@ -17,4 +19,9 @@ export type MarketEvent = {
   accent: string;
   tag: string;
   status: EventStatus;
+  description: string;
+  rules: string[];
+  applicationDeadline: string;
+  applicationCounts: { submitted: number; accepted: number; waitlisted: number; secured: number };
+  capacity: number;
 };
