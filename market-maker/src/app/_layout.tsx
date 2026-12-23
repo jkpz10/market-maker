@@ -11,6 +11,8 @@ import { useInitialLocation } from '@/features/location/hooks/useInitialLocation
 export default function RootLayout() {
   useInitialLocation();
   const hasHydrated = useSessionStore((state) => state.hasHydrated);
+  const signedIn = useSessionStore((state) => state.accountId !== null);
+  const isMerchant = useSessionStore((state) => state.workspace === 'merchant');
 
   return (
     <SafeAreaProvider>
@@ -23,6 +25,13 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" />
           <Stack.Protected guard={mockSessionEnabled}>
             <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
+          </Stack.Protected>
+          <Stack.Protected guard={mockSessionEnabled && signedIn}>
+            <Stack.Screen name="business-setup" options={{ presentation: 'modal' }} />
+          </Stack.Protected>
+          <Stack.Protected guard={mockSessionEnabled && signedIn && isMerchant}>
+            <Stack.Screen name="applications/[id]" />
+            <Stack.Screen name="application-preview/[id]" />
           </Stack.Protected>
           <Stack.Screen
             name="location"

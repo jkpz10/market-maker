@@ -1,6 +1,14 @@
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { ArrowRight, Check, CircleHelp, LogOut, ShieldCheck, Trash2 } from 'lucide-react-native';
+import {
+  ArrowRight,
+  Check,
+  CircleHelp,
+  LogOut,
+  ShieldCheck,
+  Store,
+  Trash2,
+} from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppIcon } from '@/components/ui/AppIcon';
@@ -127,7 +135,7 @@ export function ProfileScreen() {
               selected={workspace === 'attendee'}
               onPress={() => setWorkspace('attendee')}
             />
-            {business && (
+            {business ? (
               <>
                 <View className="h-px bg-line" />
                 <WorkspaceRow
@@ -135,6 +143,21 @@ export function ProfileScreen() {
                   selected={workspace === 'merchant'}
                   onPress={() => setWorkspace('merchant')}
                 />
+              </>
+            ) : (
+              <>
+                <View className="h-px bg-line" />
+                <Pressable
+                  onPress={() => router.push('/business-setup')}
+                  accessibilityRole="button"
+                  className="min-h-14 flex-row items-center gap-3 px-4 py-3"
+                >
+                  <AppIcon icon={Store} />
+                  <Text className="flex-1 text-sm font-semibold text-black">
+                    Set up merchant business
+                  </Text>
+                  <AppIcon icon={ArrowRight} size={17} />
+                </Pressable>
               </>
             )}
           </View>
