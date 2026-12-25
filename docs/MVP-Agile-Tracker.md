@@ -62,16 +62,16 @@ As a merchant or supplier, I want to switch from personal browsing to my busines
 | S1.5C | Connect application preview and seeded My Events status | frontend | Merchant workspace | 2 |
 | S1.5C | Review all three journeys on iOS and Android and record evidence | QA | All screens | 2 |
 
-## Sprint 2 candidate tasks
+## Sprint 2 delivery plan
 
-| Task | Skill | Depends on | Hours |
-| --- | --- | --- | ---: |
-| Extend two existing markets with different rosters and failure modes | frontend | Sprint 1.5 fixtures | 3 |
-| Add organizer entry and event switcher | frontend | Fixtures | 3 |
-| Show seeded interest and link application counts to filtered mock lists | frontend | Switcher | 4 |
-| Handle empty data, delayed results and retry | frontend | Lists | 2 |
-| Verify both markets, accessibility and discovery regressions on iOS and Android | QA | Dashboard states | 3 |
-| Review changes and record acceptance evidence | QA | Device checks | 2 |
+S02 is the parent sprint goal with two independently reviewed slices, S02A and S02B. See the [implementation plan](SPRINT_2_PLAN.md) for agent assignments, dependencies and verification. The sprint has 5 points, 17 planned hours and 3 reserved hours.
+
+| Story | Task | Owner | Depends on | Hours |
+|---|---|---|---|---:|
+| S02A | Mock organizer identity, owned events, workspace routing, event selection and guard checks | Organizer workspace agent | S1.5A–C | 5 |
+| S02B | Event-scoped fixture rosters, metric filters, empty, error and delayed-response checks | Organizer dashboard agent | S02A | 7 |
+| S02 | Integration, discovery regression, iOS/Android accessibility and review evidence | MVP technical lead | S02A–B | 5 |
+| S02 | Contingency | MVP technical lead | As needed | 3 |
 
 ## Working screens with mock data
 
