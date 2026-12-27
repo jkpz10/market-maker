@@ -1,6 +1,8 @@
+import type { Workspace } from '../../session/types';
+
 export type MerchantIdentity = {
   accountId: string | null;
-  workspace: 'guest' | 'attendee' | 'merchant';
+  workspace: Workspace;
   businessId: string | null;
 };
 

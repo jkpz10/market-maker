@@ -32,6 +32,10 @@ export function MockSignInScreen({ modal = false, onSignedIn }: Props) {
 
   function chooseAccount(accountId: MockAccountId) {
     const action = signIn(accountId);
+    if (useSessionStore.getState().workspace === 'organizer') {
+      if (modal && router.canGoBack()) router.back();
+      return;
+    }
     if (!onSignedIn?.(action)) goBack();
   }
 
@@ -82,7 +86,11 @@ export function MockSignInScreen({ modal = false, onSignedIn }: Props) {
               <View className="flex-1">
                 <Text className="text-base font-bold text-black">{account.name}</Text>
                 <Text className="mt-1 text-xs text-secondary">
-                  {account.id === 'dual-role' ? 'Personal + merchant account' : 'Personal account'}
+                  {account.organizer
+                    ? 'Personal + organizer account'
+                    : account.id === 'dual-role'
+                      ? 'Personal + merchant account'
+                      : 'Personal account'}
                 </Text>
               </View>
               <AppIcon icon={ArrowRight} color={colors.black} />

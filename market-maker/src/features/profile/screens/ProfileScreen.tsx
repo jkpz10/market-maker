@@ -82,7 +82,7 @@ export function ProfileScreen() {
   if (!account) return null;
 
   function goToDiscover() {
-    router.navigate('/');
+    if (workspace !== 'organizer') router.navigate('/');
   }
   function confirmDelete() {
     Alert.alert(
@@ -123,7 +123,12 @@ export function ProfileScreen() {
               {account.name}
             </Text>
             <Text className="mt-1 text-xs text-secondary">
-              Mock account · {workspace === 'merchant' ? 'Merchant' : 'Attendee'}
+              Mock account ·{' '}
+              {workspace === 'merchant'
+                ? 'Merchant'
+                : workspace === 'organizer'
+                  ? 'Organizer'
+                  : 'Attendee'}
             </Text>
           </View>
         </View>
@@ -135,6 +140,16 @@ export function ProfileScreen() {
               selected={workspace === 'attendee'}
               onPress={() => setWorkspace('attendee')}
             />
+            {account.organizer && (
+              <>
+                <View className="h-px bg-line" />
+                <WorkspaceRow
+                  title={`${account.organizer.name} (Organizer)`}
+                  selected={workspace === 'organizer'}
+                  onPress={() => setWorkspace('organizer')}
+                />
+              </>
+            )}
             {business ? (
               <>
                 <View className="h-px bg-line" />
