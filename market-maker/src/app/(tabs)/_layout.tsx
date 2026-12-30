@@ -1,14 +1,27 @@
 import { Tabs } from 'expo-router';
-import { CalendarDays, Heart, House, LogIn, UserRound } from 'lucide-react-native';
+import {
+  Bell,
+  CalendarDays,
+  Heart,
+  House,
+  LayoutDashboard,
+  LogIn,
+  UserRound,
+} from 'lucide-react-native';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { colors } from '@/constants/theme';
 import { mockSessionEnabled } from '@/features/session/mockMode';
-import { useSessionStore } from '@/features/session/stores/sessionStore';
+import {
+  selectIsOrganizerWorkspace,
+  useSessionStore,
+} from '@/features/session/stores/sessionStore';
 
 export default function WorkspaceTabs() {
   const signedIn = useSessionStore((state) => state.hasHydrated && state.accountId !== null);
 
   const isMerchant = useSessionStore((state) => state.workspace === 'merchant');
+  const organizerWorkspace = useSessionStore(selectIsOrganizerWorkspace);
+  const isOrganizer = mockSessionEnabled && signedIn && organizerWorkspace;
 
   return (
     <Tabs
@@ -20,15 +33,54 @@ export default function WorkspaceTabs() {
         tabBarLabelStyle: { fontSize: 10, fontWeight: '600' },
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Discover',
-          tabBarIcon: ({ focused, size }) => (
-            <AppIcon icon={House} color={focused ? colors.black : colors.secondary} size={size} />
-          ),
-        }}
-      />
+      <Tabs.Protected guard={isOrganizer}>
+        <Tabs.Screen
+          name="organizer/index"
+          options={{
+            title: 'Dashboard',
+            tabBarIcon: ({ focused, size }) => (
+              <AppIcon
+                icon={LayoutDashboard}
+                color={focused ? colors.black : colors.secondary}
+                size={size}
+              />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="organizer/events"
+          options={{
+            title: 'Events',
+            tabBarIcon: ({ focused, size }) => (
+              <AppIcon
+                icon={CalendarDays}
+                color={focused ? colors.black : colors.secondary}
+                size={size}
+              />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="organizer/updates"
+          options={{
+            title: 'Updates',
+            tabBarIcon: ({ focused, size }) => (
+              <AppIcon icon={Bell} color={focused ? colors.black : colors.secondary} size={size} />
+            ),
+          }}
+        />
+      </Tabs.Protected>
+      <Tabs.Protected guard={!isOrganizer}>
+        <Tabs.Screen
+          name="index"
+          options={{
+            title: 'Discover',
+            tabBarIcon: ({ focused, size }) => (
+              <AppIcon icon={House} color={focused ? colors.black : colors.secondary} size={size} />
+            ),
+          }}
+        />
+      </Tabs.Protected>
       <Tabs.Protected guard={mockSessionEnabled && !signedIn}>
         <Tabs.Screen
           name="sign-in-entry"
@@ -40,7 +92,7 @@ export default function WorkspaceTabs() {
           }}
         />
       </Tabs.Protected>
-      <Tabs.Protected guard={mockSessionEnabled && signedIn}>
+      <Tabs.Protected guard={mockSessionEnabled && signedIn && !isOrganizer}>
         <Tabs.Screen
           name="saved"
           options={{

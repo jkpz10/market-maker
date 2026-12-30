@@ -10,17 +10,18 @@ import {
 } from '../src/features/session/stores/createSessionStore.ts';
 
 const require = createRequire(import.meta.url);
-const source = readFileSync(new URL('../src/app/_layout.tsx', import.meta.url), 'utf8');
-const { outputText } = ts.transpileModule(source, {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
-});
-
-function getRootRoutes(store, segments = []) {
+function getRoutes(store, layout = '_layout.tsx') {
+  const source = readFileSync(new URL('../src/app/' + layout, import.meta.url), 'utf8');
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+  });
   const module = { exports: {} };
   const Stack = Object.assign(() => null, { Screen: 'Screen', Protected: 'Protected' });
   const imports = {
     'react/jsx-runtime': require('react/jsx-runtime'),
-    'expo-router': { Stack, useSegments: () => segments },
+    'expo-router': { Stack, Tabs: Stack },
+    'lucide-react-native': {},
+    '@/components/ui/AppIcon': { AppIcon: 'AppIcon' },
     'react-native': { View: 'View', ActivityIndicator: 'ActivityIndicator' },
     '@/constants/theme': { colors: {} },
     '@/features/session/mockMode': { mockSessionEnabled: true },
@@ -55,53 +56,37 @@ function getRootRoutes(store, segments = []) {
   return routes;
 }
 
-test('organizer sign-in removes search and attendee modals and redirects to the organizer workspace', () => {
+test('organizer workspace protects attendee screens and preserves the common tabs', () => {
   const store = createSessionStore();
-  const attendeeRoutes = ['(tabs)', 'search', 'events/[id]', 'location', 'sign-in'];
-  const before = getRootRoutes(store);
-  for (const route of attendeeRoutes) assert.equal(before.get(route).blocked, false);
+  const attendeeRoutes = ['search', 'events/[id]', 'location', 'sign-in'];
+  for (const route of attendeeRoutes) assert.equal(getRoutes(store).get(route).blocked, false);
 
   store.getState().signIn('organizer');
-  const after = getRootRoutes(store);
-  for (const route of attendeeRoutes) {
-    assert.deepEqual(after.get(route), { blocked: true, redirectTo: 'organizer' });
-  }
-  assert.equal(after.get('organizer').blocked, false);
+  const after = getRoutes(store);
+  for (const route of attendeeRoutes) assert.equal(after.get(route).blocked, true);
+  assert.equal(after.get('(tabs)').blocked, false);
 
   store.getState().setWorkspace('attendee');
-  const switched = getRootRoutes(store);
-  assert.deepEqual(switched.get('organizer'), { blocked: true, redirectTo: '(tabs)' });
+  const switched = getRoutes(store);
   for (const route of attendeeRoutes) assert.equal(switched.get(route).blocked, false);
+  assert.equal(switched.get('(tabs)').blocked, false);
 });
 
-test('switching workspaces from profile opens the corresponding profile tab', () => {
+test('profile remains an eligible tab across organizer and personal workspace switches', () => {
   const store = createSessionStore();
+  const tabs = () => getRoutes(store, '(tabs)/_layout.tsx');
   store.getState().signIn('organizer');
-  store.getState().setWorkspace('attendee');
-  const personalRoutes = getRootRoutes(store, ['organizer', 'profile']);
-  assert.equal(personalRoutes.get('organizer').redirectTo, '/(tabs)/profile');
-  assert.equal(personalRoutes.get('(tabs)').blocked, false);
-
-  const { getStateFromPath } = require('expo-router/build/fork/getStateFromPath');
-  const config = {
-    screens: {
-      '(tabs)': { path: '(tabs)', screens: { index: '', profile: 'profile' } },
-      organizer: { path: 'organizer', screens: { index: '', profile: 'profile' } },
-    },
-  };
-  const personalState = getStateFromPath(personalRoutes.get('organizer').redirectTo, config);
-  assert.equal(personalState.routes[0].name, '(tabs)');
-  assert.equal(personalState.routes[0].state.routes[0].name, 'profile');
-
-  store.getState().setWorkspace('organizer');
-  const organizerRoutes = getRootRoutes(store, ['(tabs)', 'profile']);
-  assert.equal(organizerRoutes.get('(tabs)').redirectTo, '/organizer/profile');
-  assert.equal(organizerRoutes.get('organizer').blocked, false);
-  const organizerState = getStateFromPath(organizerRoutes.get('(tabs)').redirectTo, config);
-  assert.equal(organizerState.routes[0].name, 'organizer');
-  assert.equal(organizerState.routes[0].state.routes[0].name, 'profile');
-
+  for (const workspace of ['organizer', 'attendee', 'organizer', 'attendee']) {
+    store.getState().setWorkspace(workspace);
+    const routes = tabs();
+    assert.equal(routes.get('profile').blocked, false);
+    assert.equal(routes.get('index').blocked, workspace === 'organizer');
+    for (const route of ['organizer/index', 'organizer/events', 'organizer/updates']) {
+      assert.equal(routes.get(route).blocked, workspace !== 'organizer');
+    }
+    assert.equal(routes.get('saved').blocked, workspace === 'organizer');
+  }
   store.getState().signOut();
-  const signedOutRoutes = getRootRoutes(store, ['organizer', 'profile']);
-  assert.deepEqual(signedOutRoutes.get('organizer'), { blocked: true, redirectTo: '(tabs)' });
+  assert.equal(tabs().get('profile').blocked, true);
+  assert.equal(tabs().get('index').blocked, false);
 });
