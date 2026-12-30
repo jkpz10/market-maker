@@ -31,9 +31,7 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Protected
             guard={!isOrganizer}
-            redirectTo={
-              stayOnProfile ? { name: 'organizer', params: { screen: 'profile' } } : 'organizer'
-            }
+            redirectTo={stayOnProfile ? '/organizer/profile' : 'organizer'}
           >
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="search" />
@@ -48,9 +46,7 @@ export default function RootLayout() {
           </Stack.Protected>
           <Stack.Protected
             guard={isOrganizer}
-            redirectTo={
-              stayOnProfile ? { name: '(tabs)', params: { screen: 'profile' } } : '(tabs)'
-            }
+            redirectTo={stayOnProfile ? '/(tabs)/profile' : '(tabs)'}
           >
             <Stack.Screen name="organizer" />
           </Stack.Protected>

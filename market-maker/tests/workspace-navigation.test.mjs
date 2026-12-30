@@ -79,19 +79,27 @@ test('switching workspaces from profile opens the corresponding profile tab', ()
   store.getState().signIn('organizer');
   store.getState().setWorkspace('attendee');
   const personalRoutes = getRootRoutes(store, ['organizer', 'profile']);
-  assert.deepEqual(structuredClone(personalRoutes.get('organizer').redirectTo), {
-    name: '(tabs)',
-    params: { screen: 'profile' },
-  });
+  assert.equal(personalRoutes.get('organizer').redirectTo, '/(tabs)/profile');
   assert.equal(personalRoutes.get('(tabs)').blocked, false);
+
+  const { getStateFromPath } = require('expo-router/build/fork/getStateFromPath');
+  const config = {
+    screens: {
+      '(tabs)': { path: '(tabs)', screens: { index: '', profile: 'profile' } },
+      organizer: { path: 'organizer', screens: { index: '', profile: 'profile' } },
+    },
+  };
+  const personalState = getStateFromPath(personalRoutes.get('organizer').redirectTo, config);
+  assert.equal(personalState.routes[0].name, '(tabs)');
+  assert.equal(personalState.routes[0].state.routes[0].name, 'profile');
 
   store.getState().setWorkspace('organizer');
   const organizerRoutes = getRootRoutes(store, ['(tabs)', 'profile']);
-  assert.deepEqual(structuredClone(organizerRoutes.get('(tabs)').redirectTo), {
-    name: 'organizer',
-    params: { screen: 'profile' },
-  });
+  assert.equal(organizerRoutes.get('(tabs)').redirectTo, '/organizer/profile');
   assert.equal(organizerRoutes.get('organizer').blocked, false);
+  const organizerState = getStateFromPath(organizerRoutes.get('(tabs)').redirectTo, config);
+  assert.equal(organizerState.routes[0].name, 'organizer');
+  assert.equal(organizerState.routes[0].state.routes[0].name, 'profile');
 
   store.getState().signOut();
   const signedOutRoutes = getRootRoutes(store, ['organizer', 'profile']);
