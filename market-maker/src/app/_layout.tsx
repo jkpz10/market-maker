@@ -1,6 +1,6 @@
 import '../../global.css';
 
-import { Stack } from 'expo-router';
+import { Stack, useSegments } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
 import { colors } from '@/constants/theme';
 import { mockSessionEnabled } from '@/features/session/mockMode';
@@ -18,6 +18,8 @@ export default function RootLayout() {
   const organizerWorkspace = useSessionStore(selectIsOrganizerWorkspace);
   const isOrganizer = mockSessionEnabled && signedIn && organizerWorkspace;
   const isMerchant = useSessionStore((state) => state.workspace === 'merchant');
+  const segments = useSegments();
+  const stayOnProfile = signedIn && segments.at(-1) === 'profile';
 
   return (
     <SafeAreaProvider>
@@ -27,7 +29,12 @@ export default function RootLayout() {
         </View>
       ) : (
         <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Protected guard={!isOrganizer} redirectTo="organizer">
+          <Stack.Protected
+            guard={!isOrganizer}
+            redirectTo={
+              stayOnProfile ? { name: 'organizer', params: { screen: 'profile' } } : 'organizer'
+            }
+          >
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="search" />
             <Stack.Screen name="events/[id]" />
@@ -39,7 +46,12 @@ export default function RootLayout() {
               <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
             </Stack.Protected>
           </Stack.Protected>
-          <Stack.Protected guard={isOrganizer} redirectTo="(tabs)">
+          <Stack.Protected
+            guard={isOrganizer}
+            redirectTo={
+              stayOnProfile ? { name: '(tabs)', params: { screen: 'profile' } } : '(tabs)'
+            }
+          >
             <Stack.Screen name="organizer" />
           </Stack.Protected>
           <Stack.Protected guard={mockSessionEnabled && signedIn}>

@@ -15,12 +15,12 @@ const { outputText } = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
 });
 
-function getRootRoutes(store) {
+function getRootRoutes(store, segments = []) {
   const module = { exports: {} };
   const Stack = Object.assign(() => null, { Screen: 'Screen', Protected: 'Protected' });
   const imports = {
     'react/jsx-runtime': require('react/jsx-runtime'),
-    'expo-router': { Stack },
+    'expo-router': { Stack, useSegments: () => segments },
     'react-native': { View: 'View', ActivityIndicator: 'ActivityIndicator' },
     '@/constants/theme': { colors: {} },
     '@/features/session/mockMode': { mockSessionEnabled: true },
@@ -72,4 +72,28 @@ test('organizer sign-in removes search and attendee modals and redirects to the 
   const switched = getRootRoutes(store);
   assert.deepEqual(switched.get('organizer'), { blocked: true, redirectTo: '(tabs)' });
   for (const route of attendeeRoutes) assert.equal(switched.get(route).blocked, false);
+});
+
+test('switching workspaces from profile opens the corresponding profile tab', () => {
+  const store = createSessionStore();
+  store.getState().signIn('organizer');
+  store.getState().setWorkspace('attendee');
+  const personalRoutes = getRootRoutes(store, ['organizer', 'profile']);
+  assert.deepEqual(structuredClone(personalRoutes.get('organizer').redirectTo), {
+    name: '(tabs)',
+    params: { screen: 'profile' },
+  });
+  assert.equal(personalRoutes.get('(tabs)').blocked, false);
+
+  store.getState().setWorkspace('organizer');
+  const organizerRoutes = getRootRoutes(store, ['(tabs)', 'profile']);
+  assert.deepEqual(structuredClone(organizerRoutes.get('(tabs)').redirectTo), {
+    name: 'organizer',
+    params: { screen: 'profile' },
+  });
+  assert.equal(organizerRoutes.get('organizer').blocked, false);
+
+  store.getState().signOut();
+  const signedOutRoutes = getRootRoutes(store, ['organizer', 'profile']);
+  assert.deepEqual(signedOutRoutes.get('organizer'), { blocked: true, redirectTo: '(tabs)' });
 });
