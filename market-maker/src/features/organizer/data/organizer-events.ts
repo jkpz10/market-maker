@@ -25,7 +25,7 @@ if (friday) {
     applicationDeadline: addDays(friday.applicationDeadline, 7).toISOString(),
     status: 'draft',
     tag: 'Draft',
-    applicationCounts: emptyCounts,
+    applicationCounts: { submitted: 2, accepted: 1, waitlisted: 0, secured: 1 },
   });
 }
 if (sunday) {
