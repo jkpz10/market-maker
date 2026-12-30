@@ -32,6 +32,8 @@ export function MockSignInScreen({ modal = false, onSignedIn }: Props) {
 
   function chooseAccount(accountId: MockAccountId) {
     const action = signIn(accountId);
+    // The root navigator removes attendee routes when entering the organizer workspace.
+    if (useSessionStore.getState().workspace === 'organizer') return;
     if (!onSignedIn?.(action)) goBack();
   }
 
@@ -82,7 +84,11 @@ export function MockSignInScreen({ modal = false, onSignedIn }: Props) {
               <View className="flex-1">
                 <Text className="text-base font-bold text-black">{account.name}</Text>
                 <Text className="mt-1 text-xs text-secondary">
-                  {account.id === 'dual-role' ? 'Personal + merchant account' : 'Personal account'}
+                  {account.organizer
+                    ? 'Personal + organizer account'
+                    : account.id === 'dual-role'
+                      ? 'Personal + merchant account'
+                      : 'Personal account'}
                 </Text>
               </View>
               <AppIcon icon={ArrowRight} color={colors.black} />
