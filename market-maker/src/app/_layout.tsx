@@ -27,14 +27,20 @@ export default function RootLayout() {
         </View>
       ) : (
         <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Protected guard={!isOrganizer}>
+          <Stack.Protected guard={!isOrganizer} redirectTo="organizer">
             <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="search" />
+            <Stack.Screen name="events/[id]" />
+            <Stack.Screen
+              name="location"
+              options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+            />
+            <Stack.Protected guard={mockSessionEnabled}>
+              <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
+            </Stack.Protected>
           </Stack.Protected>
-          <Stack.Protected guard={isOrganizer}>
+          <Stack.Protected guard={isOrganizer} redirectTo="(tabs)">
             <Stack.Screen name="organizer" />
-          </Stack.Protected>
-          <Stack.Protected guard={mockSessionEnabled}>
-            <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
           </Stack.Protected>
           <Stack.Protected guard={mockSessionEnabled && signedIn}>
             <Stack.Screen name="business-setup" options={{ presentation: 'modal' }} />
@@ -43,10 +49,6 @@ export default function RootLayout() {
             <Stack.Screen name="applications/[id]" />
             <Stack.Screen name="application-preview/[id]" />
           </Stack.Protected>
-          <Stack.Screen
-            name="location"
-            options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
-          />
         </Stack>
       )}
     </SafeAreaProvider>

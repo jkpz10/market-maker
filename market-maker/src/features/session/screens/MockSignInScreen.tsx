@@ -32,10 +32,8 @@ export function MockSignInScreen({ modal = false, onSignedIn }: Props) {
 
   function chooseAccount(accountId: MockAccountId) {
     const action = signIn(accountId);
-    if (useSessionStore.getState().workspace === 'organizer') {
-      if (modal && router.canGoBack()) router.back();
-      return;
-    }
+    // The root navigator removes attendee routes when entering the organizer workspace.
+    if (useSessionStore.getState().workspace === 'organizer') return;
     if (!onSignedIn?.(action)) goBack();
   }
 
