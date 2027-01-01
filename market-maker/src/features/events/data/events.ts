@@ -216,6 +216,7 @@ export function findPublicEvent(
   return list.find(
     (event) =>
       event.id === id &&
+      event.publicationMode !== 'interest' &&
       (event.status === 'published' || event.status === 'closed') &&
       Date.parse(event.endAt) > now.getTime(),
   );
@@ -223,12 +224,12 @@ export function findPublicEvent(
 
 export function getCurrentEventsData(): MarketEvent[] {
   const { records } = draftRepository.getSnapshot();
-  return getFixtureEvents().map((fixture) => {
-    const edited = records.find(
-      (record) => record.event.id === fixture.id && record.event.status === fixture.status,
-    );
-    return edited?.event ?? fixture;
-  });
+  const fixtures = getFixtureEvents();
+  const edited = new Map(records.map(({ event }) => [event.id, event]));
+  return [
+    ...fixtures.map((fixture) => edited.get(fixture.id) ?? fixture),
+    ...records.map(({ event }) => event).filter((event) => !fixtures.some((fixture) => fixture.id === event.id)),
+  ].filter((event) => event.status !== 'draft' && event.publicationMode !== 'interest');
 }
 
 export function getPublicEvent(id: string): MarketEvent | undefined {
@@ -237,7 +238,7 @@ export function getPublicEvent(id: string): MarketEvent | undefined {
 
 export function getEventIntakeStatus(event: MarketEvent, now = new Date()): EventIntakeStatus {
   const cutoff = Math.min(Date.parse(event.startAt), Date.parse(event.applicationDeadline));
-  if (event.status !== 'published' || !Number.isFinite(cutoff) || now.getTime() >= cutoff) {
+  if (event.publicationMode === 'interest' || event.status !== 'published' || !Number.isFinite(cutoff) || now.getTime() >= cutoff) {
     return 'closed';
   }
   return event.applicationCounts.secured >= event.capacity ? 'waitlist' : 'open';
@@ -259,12 +260,12 @@ async function loadFixtures(): Promise<MarketEvent[]> {
 }
 
 export async function listPublishedEvents(): Promise<MarketEvent[]> {
-  return (await loadFixtures()).filter((event) => event.status === 'published');
+  return (await loadFixtures()).filter((event) => event.status === 'published' && event.publicationMode !== 'interest');
 }
 
 export async function listDiscoverableEvents(): Promise<MarketEvent[]> {
   return (await loadFixtures()).filter(
-    (event) => event.status === 'published' || event.status === 'closed',
+    (event) => (event.status === 'published' || event.status === 'closed') && event.publicationMode !== 'interest',
   );
 }
 

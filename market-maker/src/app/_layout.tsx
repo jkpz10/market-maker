@@ -29,6 +29,7 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Protected guard={isOrganizer}>
+            <Stack.Screen name="organizer-preview" options={{ headerShown: true, title: "Preview event", headerBackButtonDisplayMode: "minimal" }} />
             <Stack.Screen
               name="organizer-draft"
               options={{

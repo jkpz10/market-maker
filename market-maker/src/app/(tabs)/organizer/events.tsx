@@ -78,10 +78,20 @@ export default function OrganizerEvents() {
                   <Text className="text-sm text-secondary">
                     {formatEventDateRange(event)} · {event.place}
                   </Text>
-                  <Text className="text-xs capitalize text-secondary">{event.status}</Text>
+                  <Text className="text-xs capitalize text-secondary">{event.publicationMode === 'interest' && event.status === 'published' ? 'Gathering interest' : event.status}</Text>
                 </View>
                 {selected && <AppIcon icon={Check} color={colors.black} />}
               </Pressable>
+              {event.status === 'draft' && (
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={drafts.status !== 'ready'}
+                  onPress={() => router.push({ pathname: '/organizer-preview', params: { id: event.id } })}
+                  className="min-h-11 items-center justify-center rounded-xl bg-black"
+                >
+                  <Text className="font-semibold text-white">Preview & publish</Text>
+                </Pressable>
+              )}
               <View className="flex-row gap-4">
                 <Pressable
                   accessibilityRole="button"

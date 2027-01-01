@@ -1,6 +1,7 @@
 import { addDays } from 'date-fns';
 import { getFixtureEvents } from '../../events/data/events.ts';
-import type { MarketEvent } from '../../events/types';
+import type { MockOrganizer } from '../../session/types';
+import type { MarketEvent, PublicationMode } from '../../events/types';
 import { draftRepository } from '../drafts/draft-repository.ts';
 import { validateDraft, type DraftForm } from '../drafts/draft-form.ts';
 
@@ -93,8 +94,51 @@ export async function saveOrganizerDraft(
     accent: source?.accent ?? '#E7DFFF',
     tag: existing?.tag ?? 'Draft',
     status: existing?.status ?? 'draft',
+    publicationMode: existing?.publicationMode,
     applicationCounts: existing?.applicationCounts ?? { ...emptyCounts },
   };
+  const hold = getPublicationHold(event);
+  if (event.status === 'published' && hold) throw new Error(hold);
   await draftRepository.save(organizer.id, event);
   return event;
+}
+
+export function getPublicationHold(event: MarketEvent): string | undefined {
+  const content = [event.title, event.description, ...event.rules, event.setupInstructions].join(' ');
+  if (/\b(?:objectionable content|hate speech|illegal drugs|threat of violence)\b/i.test(content)) {
+    return 'Publication held by mock safety review. Edit the listing and try again.';
+  }
+}
+
+let nextPublicationFails = false;
+
+export function failNextPublication(): void {
+  nextPublicationFails = true;
+}
+
+export async function publishOrganizerEvent(
+  organizer: MockOrganizer,
+  eventId: string,
+  mode: PublicationMode,
+): Promise<MarketEvent> {
+  if (organizer.verification !== 'verified') throw new Error('Organizer verification is required.');
+  const event = getOwnedOrganizerEvent(organizer.id, eventId);
+  if (!event) throw new Error('This event is unavailable.');
+  if (event.status === 'published') return event;
+  if (event.status !== 'draft') throw new Error('Only drafts can be published.');
+  const hold = getPublicationHold(event);
+  if (hold) throw new Error(hold);
+  if (Date.parse(event.startAt) <= Date.now()) throw new Error('Choose a future event date before publishing.');
+  if (nextPublicationFails) {
+    nextPublicationFails = false;
+    throw new Error('Unable to publish event. Please try again.');
+  }
+  const published: MarketEvent = {
+    ...event,
+    status: 'published',
+    publicationMode: mode,
+    tag: mode === 'interest' ? 'Gathering interest' : 'Applications open',
+  };
+  await draftRepository.save(organizer.id, published);
+  return published;
 }

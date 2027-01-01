@@ -16,6 +16,7 @@ function isDraftRecord(value: unknown): value is DraftRecord {
   if (!isRecord(value) || typeof value.organizerId !== 'string' || !isRecord(value.event))
     return false;
   const event = value.event;
+  if (event.publicationMode !== undefined && event.publicationMode !== 'applications' && event.publicationMode !== 'interest') return false;
   const strings = [
     'id',
     'title',
