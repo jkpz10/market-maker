@@ -1,5 +1,9 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+import {
+  getOwnedOrganizerEvent,
+  getOwnedOrganizerEvents,
+} from '../../organizer/data/organizer-events.ts';
 import type {
   BusinessCategory,
   MockAccount,
@@ -12,6 +16,12 @@ import type {
 export const mockAccounts: readonly MockAccount[] = [
   { id: 'personal', name: 'Alex Reyes', initials: 'AR' },
   { id: 'dual-role', name: 'Sam Cruz', initials: 'SC' },
+  {
+    id: 'organizer',
+    name: 'Jamie Santos',
+    initials: 'JS',
+    organizer: { id: 'organizer-habi', name: 'Habi Collective' },
+  },
 ];
 
 const initialBusinesses = {
@@ -27,6 +37,8 @@ type SessionState = {
   lastWorkspace: Partial<Record<MockAccountId, Exclude<Workspace, 'guest'>>>;
   bookmarks: Partial<Record<MockAccountId, string[]>>;
   pendingAction: PendingAction | null;
+  selectedOrganizerEventId: string | null;
+  selectOrganizerEvent: (eventId: string) => void;
   hasHydrated: boolean;
   setHasHydrated: () => void;
   setPendingAction: (action: PendingAction) => void;
@@ -41,6 +53,24 @@ type SessionState = {
 
 export const selectCurrentAccount = (state: SessionState) =>
   mockAccounts.find((account) => account.id === state.accountId);
+export const selectCurrentOrganizer = (state: SessionState) =>
+  selectCurrentAccount(state)?.organizer;
+export const selectIsOrganizerWorkspace = (state: SessionState) =>
+  state.workspace === 'organizer' && Boolean(selectCurrentOrganizer(state));
+export const selectSelectedOrganizerEvent = (state: SessionState) => {
+  const organizer = selectCurrentOrganizer(state);
+  return selectIsOrganizerWorkspace(state) && organizer && state.selectedOrganizerEventId
+    ? getOwnedOrganizerEvent(organizer.id, state.selectedOrganizerEventId)
+    : undefined;
+};
+
+function defaultOrganizerEvent(accountId: MockAccountId | null, workspace: Workspace) {
+  const organizer = mockAccounts.find((account) => account.id === accountId)?.organizer;
+  return workspace === 'organizer' && organizer
+    ? (getOwnedOrganizerEvents(organizer.id)[0]?.id ?? null)
+    : null;
+}
+
 export const selectWorkspace = (state: SessionState) => state.workspace;
 export const selectCurrentBusiness = (state: SessionState) =>
   state.accountId ? state.businesses[state.accountId] : undefined;
@@ -72,7 +102,8 @@ function restoreSession(persisted: unknown, current: SessionState): SessionState
   const persistedWorkspaces = isRecord(persisted.lastWorkspace) ? persisted.lastWorkspace : {};
   for (const account of mockAccounts) {
     const business = persistedBusinesses[account.id];
-    const expectedId = account.id === 'dual-role' ? 'business-river-coffee' : 'business-personal';
+    const expectedId =
+      account.id === 'dual-role' ? 'business-river-coffee' : `business-${account.id}`;
     if (
       isRecord(business) &&
       typeof business.id === 'string' &&
@@ -89,15 +120,27 @@ function restoreSession(persisted: unknown, current: SessionState): SessionState
     }
     if (persistedWorkspaces[account.id] === 'merchant' && businesses[account.id])
       lastWorkspace[account.id] = 'merchant';
-    else lastWorkspace[account.id] = 'attendee';
+    else if (persistedWorkspaces[account.id] === 'organizer' && account.organizer)
+      lastWorkspace[account.id] = 'organizer';
+    else if (persistedWorkspaces[account.id] === 'attendee') lastWorkspace[account.id] = 'attendee';
   }
   const workspace = !accountId
     ? 'guest'
     : persisted.workspace === 'merchant' && businesses[accountId]
       ? 'merchant'
-      : 'attendee';
+      : persisted.workspace === 'organizer' &&
+          mockAccounts.find((account) => account.id === accountId)?.organizer
+        ? 'organizer'
+        : 'attendee';
   if (accountId && workspace !== 'guest') lastWorkspace[accountId] = workspace;
-  return { ...current, accountId, workspace, businesses, lastWorkspace };
+  return {
+    ...current,
+    accountId,
+    workspace,
+    businesses,
+    lastWorkspace,
+    selectedOrganizerEventId: defaultOrganizerEvent(accountId, workspace),
+  };
 }
 
 export function createSessionStore(storage?: StateStorage) {
@@ -110,20 +153,39 @@ export function createSessionStore(storage?: StateStorage) {
         lastWorkspace: {},
         bookmarks: {},
         pendingAction: null,
+        selectedOrganizerEventId: null,
+        selectOrganizerEvent: (eventId) => {
+          const state = get();
+          const organizer = selectCurrentOrganizer(state);
+          if (
+            selectIsOrganizerWorkspace(state) &&
+            organizer &&
+            getOwnedOrganizerEvent(organizer.id, eventId)
+          )
+            set({ selectedOrganizerEventId: eventId });
+        },
         hasHydrated: !storage,
         setHasHydrated: () => set({ hasHydrated: true }),
         setPendingAction: (pendingAction) => set({ pendingAction }),
         cancelPendingAction: () => set({ pendingAction: null }),
         signIn: (accountId) => {
           const { pendingAction, lastWorkspace, businesses, bookmarks } = get();
+          const account = mockAccounts.find((entry) => entry.id === accountId);
+          if (!account) return null;
+          const preferredWorkspace = lastWorkspace[accountId];
           const workspace =
-            lastWorkspace[accountId] === 'merchant' && businesses[accountId]
+            preferredWorkspace === 'merchant' && businesses[accountId]
               ? 'merchant'
-              : 'attendee';
+              : !pendingAction &&
+                  account.organizer &&
+                  (preferredWorkspace === 'organizer' || !preferredWorkspace)
+                ? 'organizer'
+                : 'attendee';
           const savedIds = bookmarks[accountId] ?? emptyIds;
           set({
             accountId,
             workspace,
+            selectedOrganizerEventId: defaultOrganizerEvent(accountId, workspace),
             pendingAction: null,
             bookmarks:
               pendingAction?.type === 'save'
@@ -137,11 +199,30 @@ export function createSessionStore(storage?: StateStorage) {
           });
           return pendingAction;
         },
-        signOut: () => set({ accountId: null, workspace: 'guest', pendingAction: null }),
+        signOut: () =>
+          set({
+            accountId: null,
+            workspace: 'guest',
+            pendingAction: null,
+            selectedOrganizerEventId: null,
+          }),
         setWorkspace: (workspace) => {
-          const { accountId, businesses, lastWorkspace } = get();
-          if (!accountId || (workspace === 'merchant' && !businesses[accountId])) return;
-          set({ workspace, lastWorkspace: { ...lastWorkspace, [accountId]: workspace } });
+          const state = get();
+          const { accountId, businesses, lastWorkspace } = state;
+          if (
+            !accountId ||
+            (workspace === 'merchant' && !businesses[accountId]) ||
+            (workspace === 'organizer' && !selectCurrentOrganizer(state))
+          )
+            return;
+          set({
+            workspace,
+            lastWorkspace: { ...lastWorkspace, [accountId]: workspace },
+            selectedOrganizerEventId:
+              workspace === state.workspace
+                ? state.selectedOrganizerEventId
+                : defaultOrganizerEvent(accountId, workspace),
+          });
         },
         completeMerchantSetup: (name, category) => {
           const { accountId, businesses, lastWorkspace } = get();
@@ -157,6 +238,7 @@ export function createSessionStore(storage?: StateStorage) {
               },
             },
             workspace: 'merchant',
+            selectedOrganizerEventId: null,
             lastWorkspace: { ...lastWorkspace, [accountId]: 'merchant' },
           });
         },
@@ -185,6 +267,7 @@ export function createSessionStore(storage?: StateStorage) {
           set({
             accountId: null,
             workspace: 'guest',
+            selectedOrganizerEventId: null,
             pendingAction: null,
             bookmarks: nextBookmarks,
             lastWorkspace: nextWorkspaces,
