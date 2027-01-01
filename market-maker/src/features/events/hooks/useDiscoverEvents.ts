@@ -10,6 +10,7 @@ import {
 } from '../data/events';
 import type { MarketEvent } from '../types';
 import { useEventBookmarks } from '@/features/session/hooks/useEventBookmarks';
+import { useDrafts } from '@/features/organizer/drafts/useDrafts';
 import { useLocationStore } from '@/features/location/stores/locationStore';
 
 const PAGE_SIZE = 3;
@@ -17,6 +18,7 @@ const PAGE_SIZE = 3;
 type FeedState = 'loading' | 'ready' | 'error';
 
 export function useDiscoverEvents() {
+  const { records } = useDrafts();
   const hasHydratedLocation = useLocationStore((state) => state.hasHydrated);
   const initialLocationResolved = useLocationStore((state) => state.initialLocationResolved);
   const locationReady = hasHydratedLocation && initialLocationResolved;
@@ -76,7 +78,7 @@ export function useDiscoverEvents() {
         setIsFocused(false);
         subscription.remove();
       };
-    }, [refreshForActivation]),
+    }, [refreshForActivation, records]),
   );
 
   const { currentEvents, featuredEvents } = useMemo(

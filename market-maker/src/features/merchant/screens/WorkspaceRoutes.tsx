@@ -1,7 +1,8 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { Pressable, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { getFixtureEvents } from '@/features/events/data/events';
+import { useDrafts } from '@/features/organizer/drafts/useDrafts';
+import { getCurrentEventsData } from '@/features/events/data/events';
 import { useEventIntakeStatus } from '@/features/events/hooks/useEventIntakeStatus';
 import { useSessionStore, type BusinessCategory } from '@/features/session/stores/sessionStore';
 import { useMerchantIdentity, getMerchantIdentity } from '../hooks/useMerchantIdentity';
@@ -59,9 +60,10 @@ export function BusinessSetupRoute() {
 }
 
 export function MyEventsRoute() {
+  useDrafts();
   const { identity, business } = useMerchantIdentity();
   if (identity.workspace !== 'merchant' || !business) return <Redirect href="/" />;
-  const events = getFixtureEvents();
+  const events = getCurrentEventsData();
   const applications = listMerchantApplications(identity).map((application) => ({
     application,
     event: events.find((event) => event.id === application.eventId),
@@ -77,11 +79,12 @@ export function MyEventsRoute() {
 }
 
 export function ApplicationStatusRoute() {
+  useDrafts();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { identity, business } = useMerchantIdentity();
   const application = id ? findMerchantApplication(identity, id) : undefined;
   const event = application
-    ? getFixtureEvents().find((item) => item.id === application.eventId)
+    ? getCurrentEventsData().find((item) => item.id === application.eventId)
     : undefined;
   const intake = useEventIntakeStatus(event);
   if (identity.workspace !== 'merchant' || !business) return <Redirect href="/" />;
@@ -98,9 +101,10 @@ export function ApplicationStatusRoute() {
 }
 
 export function ApplicationPreviewRoute() {
+  useDrafts();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { identity, business } = useMerchantIdentity();
-  const event = getFixtureEvents().find(
+  const event = getCurrentEventsData().find(
     (item) => item.id === id && (item.status === 'published' || item.status === 'closed'),
   );
   const intake = useEventIntakeStatus(event);

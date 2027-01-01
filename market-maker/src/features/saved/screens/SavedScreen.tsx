@@ -5,12 +5,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { colors } from '@/constants/theme';
 import { EventCard } from '@/features/events/components/EventCard';
-import { getFixtureEvents } from '@/features/events/data/events';
+import { useDrafts } from '@/features/organizer/drafts/useDrafts';
+import { getCurrentEventsData } from '@/features/events/data/events';
 import { useEventBookmarks } from '@/features/session/hooks/useEventBookmarks';
 
 export function SavedScreen() {
+  useDrafts();
   const { savedIds, toggleSaved } = useEventBookmarks();
-  const events = getFixtureEvents().filter(
+  const events = getCurrentEventsData().filter(
     (event) => savedIds.includes(event.id) && event.status !== 'draft',
   );
 

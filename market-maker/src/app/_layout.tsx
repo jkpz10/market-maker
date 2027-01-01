@@ -28,6 +28,16 @@ export default function RootLayout() {
       ) : (
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Protected guard={isOrganizer}>
+            <Stack.Screen
+              name="organizer-draft"
+              options={{
+                headerShown: true,
+                title: 'Market draft',
+                headerBackButtonDisplayMode: 'minimal',
+              }}
+            />
+          </Stack.Protected>
           <Stack.Protected guard={!isOrganizer}>
             <Stack.Screen name="search" />
             <Stack.Screen name="events/[id]" />

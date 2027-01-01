@@ -11,6 +11,7 @@ export type MarketEvent = {
   startAt: string;
   endAt: string;
   place: string;
+  venueAddress?: string;
   locationId: string;
   city: string;
   timeZone: string;
@@ -24,4 +25,10 @@ export type MarketEvent = {
   applicationDeadline: string;
   applicationCounts: { submitted: number; accepted: number; waitlisted: number; secured: number };
   capacity: number;
+  coverImageUrl?: string;
+  venuePin?: { latitude: number; longitude: number };
+  rentalFee?: number;
+  downpayment?: number;
+  setupInstructions?: string;
+  interestTarget?: number;
 };

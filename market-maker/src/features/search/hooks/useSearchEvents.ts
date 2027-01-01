@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { searchEvents } from '../services/searchEvents';
 import type { SearchCriteria } from '../types';
 import type { MarketEvent } from '@/features/events/types';
+import { useDrafts } from '@/features/organizer/drafts/useDrafts';
 import { useLocationStore } from '@/features/location/stores/locationStore';
 
 const initialCriteria: SearchCriteria = {
@@ -12,6 +13,7 @@ const initialCriteria: SearchCriteria = {
 };
 
 export function useSearchEvents(initialQuery = '') {
+  const { records } = useDrafts();
   const selectedLocation = useLocationStore((state) => state.selectedLocation);
   const hasHydratedLocation = useLocationStore((state) => state.hasHydrated);
   const initialLocationResolved = useLocationStore((state) => state.initialLocationResolved);
@@ -58,7 +60,7 @@ export function useSearchEvents(initialQuery = '') {
     return () => {
       cancelled = true;
     };
-  }, [locationReady, loadFirstPage]);
+  }, [locationReady, loadFirstPage, records]);
 
   useEffect(() => {
     if (initialQuery === lastInitialQuery.current) return;

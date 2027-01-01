@@ -8,9 +8,9 @@ import { formatEventDateRange } from '@/features/events/utils/dateRange';
 import {
   selectCurrentOrganizer,
   selectIsOrganizerWorkspace,
-  selectSelectedOrganizerEvent,
   useSessionStore,
 } from '@/features/session/stores/sessionStore';
+import { useDrafts } from '../drafts/useDrafts';
 import { getOwnedOrganizerEvent } from '../data/organizer-events';
 
 export function OrganizerEventPage({
@@ -22,7 +22,10 @@ export function OrganizerEventPage({
 }) {
   const eligible = useSessionStore(selectIsOrganizerWorkspace);
   const organizer = useSessionStore(selectCurrentOrganizer);
-  const selected = useSessionStore(selectSelectedOrganizerEvent);
+  useDrafts();
+  const selectedId = useSessionStore((state) => state.selectedOrganizerEventId);
+  const selected =
+    organizer && selectedId ? getOwnedOrganizerEvent(organizer.id, selectedId) : undefined;
   const selectEvent = useSessionStore((state) => state.selectOrganizerEvent);
   const { eventId } = useLocalSearchParams<{ eventId?: string | string[] }>();
   const requested =
