@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { colors } from '@/constants/theme';
 import { formatEventDateRange } from '@/features/events/utils/dateRange';
+import { retryDraftStorage, useDrafts } from '@/features/organizer/drafts/useDrafts';
 import { getOwnedOrganizerEvents } from '@/features/organizer/data/organizer-events';
 import {
   selectCurrentOrganizer,
@@ -13,6 +14,7 @@ import {
 } from '@/features/session/stores/sessionStore';
 
 export default function OrganizerEvents() {
+  const drafts = useDrafts();
   const organizer = useSessionStore(selectCurrentOrganizer);
   const eligible = useSessionStore(selectIsOrganizerWorkspace);
   const selectedId = useSessionStore((state) => state.selectedOrganizerEventId);
@@ -38,32 +40,76 @@ export default function OrganizerEvents() {
             Select an event to manage its applications and updates.
           </Text>
         </View>
+        <Pressable
+          accessibilityRole="button"
+          disabled={drafts.status !== 'ready'}
+          onPress={() => router.push('/organizer-draft')}
+          className="min-h-12 items-center justify-center rounded-xl bg-black"
+        >
+          <Text className="font-bold text-white">Create draft</Text>
+        </Pressable>
+        {drafts.status === 'loading' && (
+          <Text className="text-sm text-secondary">Loading saved drafts…</Text>
+        )}
+        {drafts.status === 'error' && (
+          <Pressable accessibilityRole="button" onPress={retryDraftStorage}>
+            <Text className="text-sm text-red-700">Unable to load saved drafts. Tap to retry.</Text>
+          </Pressable>
+        )}
         {events.length === 0 && (
           <Text className="text-sm text-secondary">You have no events yet.</Text>
         )}
         {events.map((event) => {
           const selected = selectedId === event.id;
           return (
-            <Pressable
-              key={event.id}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-              accessibilityLabel={`${event.title}, ${formatEventDateRange(event)}, ${event.place}, ${event.status}`}
-              onPress={() => {
-                selectEvent(event.id);
-                router.navigate({ pathname: '/organizer', params: { eventId: event.id } });
-              }}
-              className="flex-row items-center gap-3 rounded-2xl border border-line bg-white p-4"
-            >
-              <View className="flex-1 gap-1">
-                <Text className="text-base font-bold text-black">{event.title}</Text>
-                <Text className="text-sm text-secondary">
-                  {formatEventDateRange(event)} · {event.place}
-                </Text>
-                <Text className="text-xs capitalize text-secondary">{event.status}</Text>
+            <View key={event.id} className="gap-2 rounded-2xl border border-line bg-white p-4">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                accessibilityLabel={`${event.title}, ${formatEventDateRange(event)}, ${event.place}, ${event.status}`}
+                onPress={() => {
+                  selectEvent(event.id);
+                  router.navigate({ pathname: '/organizer', params: { eventId: event.id } });
+                }}
+                className="flex-row items-center gap-3"
+              >
+                <View className="flex-1 gap-1">
+                  <Text className="text-base font-bold text-black">{event.title}</Text>
+                  <Text className="text-sm text-secondary">
+                    {formatEventDateRange(event)} · {event.place}
+                  </Text>
+                  <Text className="text-xs capitalize text-secondary">{event.status}</Text>
+                </View>
+                {selected && <AppIcon icon={Check} color={colors.black} />}
+              </Pressable>
+              <View className="flex-row gap-4">
+                {event.status === 'draft' && (
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={drafts.status !== 'ready'}
+                    onPress={() =>
+                      router.push({ pathname: '/organizer-draft', params: { sourceId: event.id } })
+                    }
+                    className="min-h-11 justify-center"
+                  >
+                    <Text className="font-semibold text-black">Edit draft</Text>
+                  </Pressable>
+                )}
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={drafts.status !== 'ready'}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/organizer-draft',
+                      params: { sourceId: event.id, mode: 'duplicate' },
+                    })
+                  }
+                  className="min-h-11 justify-center"
+                >
+                  <Text className="font-semibold text-black">Duplicate</Text>
+                </Pressable>
               </View>
-              {selected && <AppIcon icon={Check} color={colors.black} />}
-            </Pressable>
+            </View>
           );
         })}
       </ScrollView>

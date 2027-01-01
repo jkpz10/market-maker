@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { useDrafts } from '../drafts/useDrafts';
 import { startDashboardRequest, type DashboardState } from '../data/dashboard-request';
 
 export function useOrganizerDashboard(organizerId: string, eventId: string) {
+  const { records } = useDrafts();
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{
     organizerId: string;
@@ -14,7 +16,7 @@ export function useOrganizerDashboard(organizerId: string, eventId: string) {
       startDashboardRequest(organizerId, eventId, (state) =>
         setResult({ organizerId, eventId, attempt, state }),
       ),
-    [organizerId, eventId, attempt],
+    [organizerId, eventId, attempt, records],
   );
 
   const state: DashboardState =

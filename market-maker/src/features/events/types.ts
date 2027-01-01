@@ -24,4 +24,10 @@ export type MarketEvent = {
   applicationDeadline: string;
   applicationCounts: { submitted: number; accepted: number; waitlisted: number; secured: number };
   capacity: number;
+  coverImageUrl?: string;
+  venuePin?: { latitude: number; longitude: number };
+  rentalFee?: number;
+  downpayment?: number;
+  setupInstructions?: string;
+  interestTarget?: number;
 };
