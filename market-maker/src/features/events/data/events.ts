@@ -1,5 +1,6 @@
 import { tz } from '@date-fns/tz';
 import { addDays, addHours, getISODay, set, startOfWeek } from 'date-fns';
+import { draftRepository } from '../../organizer/drafts/draft-repository.ts';
 import type { EventFilter, EventIntakeStatus, MarketEvent } from '../types';
 
 export const eventCategories: EventFilter[] = ['All', 'Food', 'Drinks', 'Non-food'];
@@ -220,8 +221,18 @@ export function findPublicEvent(
   );
 }
 
+export function getCurrentEventsData(): MarketEvent[] {
+  const { records } = draftRepository.getSnapshot();
+  return getFixtureEvents().map((fixture) => {
+    const edited = records.find(
+      (record) => record.event.id === fixture.id && record.event.status === fixture.status,
+    );
+    return edited?.event ?? fixture;
+  });
+}
+
 export function getPublicEvent(id: string): MarketEvent | undefined {
-  return findPublicEvent(getFixtureEvents(), id);
+  return findPublicEvent(getCurrentEventsData(), id);
 }
 
 export function getEventIntakeStatus(event: MarketEvent, now = new Date()): EventIntakeStatus {
@@ -244,7 +255,7 @@ async function loadFixtures(): Promise<MarketEvent[]> {
     nextLoadFails = false;
     throw new Error('Unable to load mock events.');
   }
-  return getFixtureEvents();
+  return getCurrentEventsData();
 }
 
 export async function listPublishedEvents(): Promise<MarketEvent[]> {

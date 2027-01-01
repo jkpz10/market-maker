@@ -49,11 +49,11 @@ export default function OrganizerEvents() {
           <Text className="font-bold text-white">Create draft</Text>
         </Pressable>
         {drafts.status === 'loading' && (
-          <Text className="text-sm text-secondary">Loading saved drafts…</Text>
+          <Text className="text-sm text-secondary">Loading saved events…</Text>
         )}
         {drafts.status === 'error' && (
           <Pressable accessibilityRole="button" onPress={retryDraftStorage}>
-            <Text className="text-sm text-red-700">Unable to load saved drafts. Tap to retry.</Text>
+            <Text className="text-sm text-red-700">Unable to load saved events. Tap to retry.</Text>
           </Pressable>
         )}
         {events.length === 0 && (
@@ -83,18 +83,16 @@ export default function OrganizerEvents() {
                 {selected && <AppIcon icon={Check} color={colors.black} />}
               </Pressable>
               <View className="flex-row gap-4">
-                {event.status === 'draft' && (
-                  <Pressable
-                    accessibilityRole="button"
-                    disabled={drafts.status !== 'ready'}
-                    onPress={() =>
-                      router.push({ pathname: '/organizer-draft', params: { sourceId: event.id } })
-                    }
-                    className="min-h-11 justify-center"
-                  >
-                    <Text className="font-semibold text-black">Edit draft</Text>
-                  </Pressable>
-                )}
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={drafts.status !== 'ready'}
+                  onPress={() =>
+                    router.push({ pathname: '/organizer-draft', params: { sourceId: event.id } })
+                  }
+                  className="min-h-11 justify-center"
+                >
+                  <Text className="font-semibold text-black">Edit event</Text>
+                </Pressable>
                 <Pressable
                   accessibilityRole="button"
                   disabled={drafts.status !== 'ready'}

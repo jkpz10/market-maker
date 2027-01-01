@@ -7,6 +7,7 @@ import { CalendarDays, MapPin, Store } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { colors } from '@/constants/theme';
+import { useDrafts } from '@/features/organizer/drafts/useDrafts';
 import { getPublicEvent } from '../data/events';
 import { useEventIntakeStatus } from '../hooks/useEventIntakeStatus';
 import type { EventIntakeStatus, MarketEvent } from '../types';
@@ -24,6 +25,7 @@ const headerOptions = {
 } as const;
 
 export function EventDetailsScreen({ renderActions }: Props) {
+  useDrafts();
   const { id } = useLocalSearchParams<{ id: string }>();
   const event = typeof id === 'string' ? getPublicEvent(id) : undefined;
   const intake = useEventIntakeStatus(event);

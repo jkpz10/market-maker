@@ -71,11 +71,12 @@ export async function saveOrganizerDraft(
   duplicate = false,
 ): Promise<MarketEvent> {
   const source = sourceId ? getOwnedOrganizerEvent(organizer.id, sourceId) : undefined;
-  if ((sourceId && !source) || (!duplicate && source && source.status !== 'draft')) {
-    throw new Error('This draft is unavailable.');
+  if ((sourceId && !source) || (duplicate && !source)) {
+    throw new Error('This event is unavailable.');
   }
-  const validation = validateDraft(form);
-  if (!validation.fields) throw new Error('Correct the draft fields before saving.');
+  const existing = duplicate ? undefined : source;
+  const validation = validateDraft(form, !!existing && !existing.venuePin);
+  if (!validation.fields) throw new Error('Correct the event fields before saving.');
   let id = source && !duplicate ? source.id : '';
   if (!id) {
     do {
@@ -88,11 +89,11 @@ export async function saveOrganizerDraft(
   const event: MarketEvent = {
     ...validation.fields,
     id,
-    organizer: organizer.name,
+    organizer: existing?.organizer ?? organizer.name,
     accent: source?.accent ?? '#E7DFFF',
-    tag: 'Draft',
-    status: 'draft',
-    applicationCounts: source && !duplicate ? source.applicationCounts : { ...emptyCounts },
+    tag: existing?.tag ?? 'Draft',
+    status: existing?.status ?? 'draft',
+    applicationCounts: existing?.applicationCounts ?? { ...emptyCounts },
   };
   await draftRepository.save(organizer.id, event);
   return event;

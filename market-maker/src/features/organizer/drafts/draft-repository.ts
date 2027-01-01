@@ -32,7 +32,12 @@ function isDraftRecord(value: unknown): value is DraftRecord {
     'description',
     'applicationDeadline',
   ];
-  if (event.status !== 'draft' || strings.some((key) => typeof event[key] !== 'string'))
+  if (
+    !['draft', 'published', 'closed', 'completed', 'cancelled'].some(
+      (status) => status === event.status,
+    ) ||
+    strings.some((key) => typeof event[key] !== 'string')
+  )
     return false;
   for (const key of ['startAt', 'endAt', 'applicationDeadline']) {
     const date = event[key];
@@ -106,7 +111,7 @@ export function createDraftRepository(initialStorage?: Storage) {
         const raw = await storage.getItem(storageKey);
         const records: unknown = raw ? JSON.parse(raw) : [];
         if (!Array.isArray(records) || !records.every(isDraftRecord)) {
-          throw new Error('Invalid stored drafts');
+          throw new Error('Invalid stored events');
         }
         publish({ status: 'ready', records });
       } catch {
@@ -115,8 +120,7 @@ export function createDraftRepository(initialStorage?: Storage) {
     },
     save(organizerId: string, event: MarketEvent): Promise<void> {
       const operation = queue.then(async () => {
-        if (state.status !== 'ready' || event.status !== 'draft')
-          throw new Error('Draft storage unavailable.');
+        if (state.status !== 'ready') throw new Error('Event storage unavailable.');
         const records = [
           ...state.records.filter(
             (record) => record.organizerId !== organizerId || record.event.id !== event.id,

@@ -110,7 +110,7 @@ type ValidatedForm = Omit<
 >;
 export type DraftValidation = { errors: Record<string, string>; fields?: ValidatedForm };
 
-export function validateDraft(form: DraftForm): DraftValidation {
+export function validateDraft(form: DraftForm, allowMissingVenuePin = false): DraftValidation {
   const errors: Record<string, string> = {};
   const zone = form.timeZone.trim();
   try {
@@ -131,10 +131,13 @@ export function validateDraft(form: DraftForm): DraftValidation {
   }
   const latitude = Number(form.latitude);
   const longitude = Number(form.longitude);
-  if (!form.latitude.trim() || !Number.isFinite(latitude) || Math.abs(latitude) > 90)
-    errors.latitude = 'Enter a latitude from -90 to 90.';
-  if (!form.longitude.trim() || !Number.isFinite(longitude) || Math.abs(longitude) > 180)
-    errors.longitude = 'Enter a longitude from -180 to 180.';
+  const omitVenuePin = allowMissingVenuePin && !form.latitude.trim() && !form.longitude.trim();
+  if (!omitVenuePin) {
+    if (!form.latitude.trim() || !Number.isFinite(latitude) || Math.abs(latitude) > 90)
+      errors.latitude = 'Enter a latitude from -90 to 90.';
+    if (!form.longitude.trim() || !Number.isFinite(longitude) || Math.abs(longitude) > 180)
+      errors.longitude = 'Enter a longitude from -180 to 180.';
+  }
   const startAt = localInstant(form.startDate, form.startTime, zone);
   const endAt = localInstant(form.endDate, form.endTime, zone);
   const applicationDeadline = localInstant(form.deadlineDate, form.deadlineTime, zone);
@@ -163,7 +166,7 @@ export function validateDraft(form: DraftForm): DraftValidation {
       city: form.city.trim(),
       locationId: form.locationId,
       timeZone: zone,
-      venuePin: { latitude, longitude },
+      venuePin: omitVenuePin ? undefined : { latitude, longitude },
       startAt,
       endAt,
       applicationDeadline,

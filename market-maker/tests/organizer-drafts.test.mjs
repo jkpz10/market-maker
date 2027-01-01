@@ -10,7 +10,7 @@ import {
   getOrganizerDashboard,
   getDashboardMetrics,
 } from '../src/features/organizer/data/organizer-dashboard.ts';
-import { getFixtureEvents } from '../src/features/events/data/events.ts';
+import { getCurrentEventsData, getFixtureEvents } from '../src/features/events/data/events.ts';
 
 const owner = { id: 'organizer-habi', name: 'Habi' };
 const source = getOwnedOrganizerEvent(owner.id, 'weekend-market');
@@ -75,7 +75,18 @@ test('saved drafts are owner-scoped and independent with empty dashboard activit
   await assert.rejects(
     saveOrganizerDraft({ id: 'organizer-city', name: 'City' }, form, duplicate.id),
   );
-  await assert.rejects(saveOrganizerDraft(owner, form, source.id));
+  const published = await saveOrganizerDraft(
+    owner,
+    { ...form, title: 'Updated market' },
+    source.id,
+  );
+  assert.equal(published.id, source.id);
+  assert.equal(published.status, source.status);
+  assert.deepEqual(published.applicationCounts, source.applicationCounts);
+  assert.equal(
+    getCurrentEventsData().find((event) => event.id === source.id).title,
+    published.title,
+  );
 });
 
 test('draft repository awaits persistence, hydrates saved records and rejects malformed records', async () => {

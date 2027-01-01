@@ -104,7 +104,10 @@ function DraftEditor({
   const [saveError, setSaveError] = useState('');
   const [locating, setLocating] = useState(false);
   const [locationMessage, setLocationMessage] = useState('');
-  const errors = attempted ? validateDraft(form).errors : {};
+  const editing = !!source && !duplicate;
+  const allowMissingVenuePin = editing && !source?.venuePin;
+  const validation = validateDraft(form, allowMissingVenuePin);
+  const errors = attempted ? validation.errors : {};
   const breakdown = rentalBreakdown(form);
   const update = (field: TextField, value: string) =>
     setForm((current) => ({ ...current, [field]: value }));
@@ -156,7 +159,7 @@ function DraftEditor({
   const save = async () => {
     setAttempted(true);
     setSaveError('');
-    if (!validateDraft(form).fields || saving) return;
+    if (!validation.fields || saving) return;
     const state = useSessionStore.getState();
     if (!selectIsOrganizerWorkspace(state) || selectCurrentOrganizer(state)?.id !== organizer.id) {
       setSaveError('Organizer access has changed.');
@@ -175,7 +178,7 @@ function DraftEditor({
         else router.replace('/organizer/events');
       }
     } catch {
-      setSaveError('Unable to save your draft. Your edits are still here. Please try again.');
+      setSaveError('Unable to save your event. Your edits are still here. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -188,7 +191,7 @@ function DraftEditor({
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} className="flex-1 bg-canvas">
       <Stack.Screen
-        options={{ title: duplicate ? 'Duplicate event' : source ? 'Edit draft' : 'New draft' }}
+        options={{ title: duplicate ? 'Duplicate event' : editing ? 'Edit event' : 'New draft' }}
       />
       <KeyboardAvoidingView
         className="flex-1"
@@ -346,7 +349,7 @@ function DraftEditor({
           )}
           {attempted && Object.keys(errors).length > 0 && (
             <Text accessibilityLiveRegion="polite" className="text-red-700">
-              Correct the highlighted fields to save your draft.
+              Correct the highlighted fields to save your event.
             </Text>
           )}
           <Pressable
@@ -359,7 +362,9 @@ function DraftEditor({
             {saving ? (
               <ActivityIndicator color="white" />
             ) : (
-              <Text className="font-bold text-white">Save draft</Text>
+              <Text className="font-bold text-white">
+                {editing ? 'Save changes' : 'Save draft'}
+              </Text>
             )}
           </Pressable>
         </ScrollView>
@@ -377,13 +382,13 @@ export default function OrganizerDraftRoute() {
   if (snapshots.status === 'loading')
     return (
       <View className="flex-1 items-center justify-center">
-        <ActivityIndicator accessibilityLabel="Loading drafts" />
+        <ActivityIndicator accessibilityLabel="Loading events" />
       </View>
     );
   if (snapshots.status === 'error')
     return (
       <View className="flex-1 items-center justify-center gap-3 p-5">
-        <Text>Unable to load saved drafts.</Text>
+        <Text>Unable to load saved events.</Text>
         <Pressable accessibilityRole="button" onPress={retryDraftStorage}>
           <Text className="font-bold">Try again</Text>
         </Pressable>
@@ -392,14 +397,10 @@ export default function OrganizerDraftRoute() {
   const duplicate = mode === 'duplicate';
   const source =
     typeof sourceId === 'string' ? getOwnedOrganizerEvent(organizer.id, sourceId) : undefined;
-  if (
-    (sourceId !== undefined && !source) ||
-    (duplicate && !source) ||
-    (source && !duplicate && source.status !== 'draft')
-  )
+  if ((sourceId !== undefined && !source) || (duplicate && !source))
     return (
       <View className="flex-1 items-center justify-center p-5">
-        <Text>This draft is unavailable.</Text>
+        <Text>This event is unavailable.</Text>
       </View>
     );
   return (
