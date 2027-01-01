@@ -85,7 +85,9 @@ export function MockSignInScreen({ modal = false, onSignedIn }: Props) {
                 <Text className="text-base font-bold text-black">{account.name}</Text>
                 <Text className="mt-1 text-xs text-secondary">
                   {account.organizer
-                    ? 'Personal + organizer account'
+                    ? account.organizer.verification === 'verified'
+                      ? 'Personal + verified organizer account'
+                      : 'Personal + pending organizer account'
                     : account.id === 'dual-role'
                       ? 'Personal + merchant account'
                       : 'Personal account'}

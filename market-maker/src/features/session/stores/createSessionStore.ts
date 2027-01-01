@@ -20,7 +20,13 @@ export const mockAccounts: readonly MockAccount[] = [
     id: 'organizer',
     name: 'Jamie Santos',
     initials: 'JS',
-    organizer: { id: 'organizer-habi', name: 'Habi Collective' },
+    organizer: { id: 'organizer-habi', name: 'Habi Collective', verification: 'verified' },
+  },
+  {
+    id: 'pending-organizer',
+    name: 'Taylor Reyes',
+    initials: 'TR',
+    organizer: { id: 'organizer-pending', name: 'Local Pop-ups', verification: 'pending' },
   },
 ];
 
@@ -36,6 +42,8 @@ type SessionState = {
   businesses: Partial<Record<MockAccountId, MockBusiness>>;
   lastWorkspace: Partial<Record<MockAccountId, Exclude<Workspace, 'guest'>>>;
   bookmarks: Partial<Record<MockAccountId, string[]>>;
+  reviewRequested: boolean;
+  requestOrganizerReview: () => void;
   pendingAction: PendingAction | null;
   selectedOrganizerEventId: string | null;
   selectOrganizerEvent: (eventId: string) => void;
@@ -137,6 +145,7 @@ function restoreSession(persisted: unknown, current: SessionState): SessionState
     ...current,
     accountId,
     workspace,
+    reviewRequested: persisted.reviewRequested === true,
     businesses,
     lastWorkspace,
     selectedOrganizerEventId: defaultOrganizerEvent(accountId, workspace),
@@ -152,6 +161,11 @@ export function createSessionStore(storage?: StateStorage) {
         businesses: initialBusinesses,
         lastWorkspace: {},
         bookmarks: {},
+        reviewRequested: false,
+        requestOrganizerReview: () => {
+          if (selectCurrentOrganizer(get())?.verification === 'pending' && selectIsOrganizerWorkspace(get()))
+            set({ reviewRequested: true });
+        },
         pendingAction: null,
         selectedOrganizerEventId: null,
         selectOrganizerEvent: (eventId) => {
@@ -285,7 +299,8 @@ export function createSessionStore(storage?: StateStorage) {
               removeItem: () => undefined,
             },
         ),
-        partialize: ({ accountId, workspace, businesses, lastWorkspace }) => ({
+        partialize: ({ accountId, workspace, businesses, lastWorkspace, reviewRequested }) => ({
+          reviewRequested,
           accountId,
           workspace,
           businesses,
