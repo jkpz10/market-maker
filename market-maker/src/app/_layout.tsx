@@ -31,7 +31,11 @@ export default function RootLayout() {
           <Stack.Protected guard={isOrganizer}>
             <Stack.Screen
               name="organizer-draft"
-              options={{ headerShown: true, title: 'Market draft' }}
+              options={{
+                headerShown: true,
+                title: 'Market draft',
+                headerBackButtonDisplayMode: 'minimal',
+              }}
             />
           </Stack.Protected>
           <Stack.Protected guard={!isOrganizer}>

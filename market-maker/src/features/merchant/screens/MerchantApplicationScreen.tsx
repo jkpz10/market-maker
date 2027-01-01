@@ -52,7 +52,7 @@ export function MerchantApplicationScreen({ event, business, application, intake
             <View className="mt-4 flex-row items-center gap-2">
               <AppIcon icon={MapPin} size={16} />
               <Text className="flex-1 text-sm text-secondary" selectable>
-                {event.place}, {event.city}
+                {[event.place, event.venueAddress, event.city].filter(Boolean).join(', ')}
               </Text>
             </View>
             <View className="mt-2 flex-row items-start gap-2">

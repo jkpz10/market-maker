@@ -94,7 +94,7 @@ export function EventDetailsScreen({ renderActions }: Props) {
             <View className="flex-1 gap-1">
               <Text className="text-sm font-bold text-black">Venue</Text>
               <Text selectable className="text-sm text-secondary">
-                {event.place}, {event.city}
+                {[event.place, event.venueAddress, event.city].filter(Boolean).join(', ')}
               </Text>
             </View>
           </View>

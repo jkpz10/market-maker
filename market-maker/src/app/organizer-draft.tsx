@@ -23,6 +23,7 @@ import {
 import {
   draftFormFromEvent,
   validateDraft,
+  rentalBreakdown,
   type DraftForm,
 } from '@/features/organizer/drafts/draft-form';
 import { retryDraftStorage, useDrafts } from '@/features/organizer/drafts/useDrafts';
@@ -32,7 +33,8 @@ import {
   useSessionStore,
 } from '@/features/session/stores/sessionStore';
 import type { MockOrganizer } from '@/features/session/types';
-import { locationCatalog } from '@/features/location/data/locationCatalog';
+import { LocationForm } from '@/features/location/components/LocationForm';
+import { DateTimeField } from '@/features/organizer/components/DateTimeField';
 
 type TextField = Exclude<keyof DraftForm, 'categories'>;
 
@@ -102,13 +104,8 @@ function DraftEditor({
   const [saveError, setSaveError] = useState('');
   const [locating, setLocating] = useState(false);
   const [locationMessage, setLocationMessage] = useState('');
-  const [citySearch, setCitySearch] = useState('');
   const errors = attempted ? validateDraft(form).errors : {};
-  const cityMatches = citySearch.trim()
-    ? locationCatalog.cities
-        .filter((city) => city.name.toLowerCase().includes(citySearch.toLowerCase().trim()))
-        .slice(0, 6)
-    : [];
+  const breakdown = rentalBreakdown(form);
   const update = (field: TextField, value: string) =>
     setForm((current) => ({ ...current, [field]: value }));
   const field = (
@@ -222,38 +219,22 @@ function DraftEditor({
             )}
           </Section>
           <Section title="Venue">
-            {field('place', 'Venue name and address')}
-            <Text className="text-sm font-semibold text-black">City · {form.city}</Text>
-            <TextInput
-              accessibilityLabel="Search city"
-              value={citySearch}
-              onChangeText={setCitySearch}
-              placeholder="Search Philippine cities"
-              className="min-h-12 rounded-xl border border-line px-3 text-base"
+            {field('place', 'Venue name')}
+            {field('venueAddress', 'Street address', {
+              placeholder: 'Street, building or landmark',
+            })}
+            <LocationForm
+              initialCityId={form.locationId}
+              onChange={(selection) =>
+                setForm((current) => ({
+                  ...current,
+                  city: selection?.city ?? '',
+                  locationId: selection?.cityId ?? '',
+                  timeZone: selection?.timeZone ?? current.timeZone,
+                }))
+              }
             />
-            {cityMatches.map((city) => (
-              <Pressable
-                accessibilityRole="button"
-                key={city.id}
-                className="min-h-11 justify-center border-b border-line"
-                onPress={() => {
-                  setForm((current) => ({
-                    ...current,
-                    city: city.name,
-                    locationId: city.id,
-                    timeZone: city.timeZone,
-                  }));
-                  setCitySearch('');
-                }}
-              >
-                <Text className="text-base text-black">
-                  {city.name}, {city.province}
-                </Text>
-              </Pressable>
-            ))}
-            {citySearch.trim() !== '' && cityMatches.length === 0 && (
-              <Text className="text-secondary">No matching cities.</Text>
-            )}
+            {!!errors.city && <Text className="text-sm text-red-700">Choose a city.</Text>}
             <Text className="text-sm text-secondary">Venue time zone: {form.timeZone}</Text>
             <Text className="text-sm text-secondary">Map pin coordinates</Text>
             <View className="flex-row gap-3">
@@ -267,7 +248,7 @@ function DraftEditor({
               className="min-h-11 justify-center"
             >
               <Text className="font-semibold text-black">
-                {locating ? 'Finding location…' : 'Use current location'}
+                {locating ? 'Finding location…' : 'Use current location for pin'}
               </Text>
             </Pressable>
             {!!locationMessage && <Text className="text-sm text-secondary">{locationMessage}</Text>}
@@ -290,12 +271,26 @@ function DraftEditor({
             <Text className="text-sm text-secondary">
               Dates and times are local to {form.timeZone || 'the venue'} using a 24-hour clock.
             </Text>
-            {field('startDate', 'Start date', { placeholder: 'YYYY-MM-DD' })}
-            {field('startTime', 'Start time', { placeholder: 'HH:mm' })}
-            {field('endDate', 'End date', { placeholder: 'YYYY-MM-DD' })}
-            {field('endTime', 'End time', { placeholder: 'HH:mm' })}
-            {field('deadlineDate', 'Application deadline date', { placeholder: 'YYYY-MM-DD' })}
-            {field('deadlineTime', 'Application deadline time', { placeholder: 'HH:mm' })}
+            {(
+              [
+                ['startDate', 'Start date', 'date'],
+                ['startTime', 'Start time', 'time'],
+                ['endDate', 'End date', 'date'],
+                ['endTime', 'End time', 'time'],
+                ['deadlineDate', 'Application deadline date', 'date'],
+                ['deadlineTime', 'Application deadline time', 'time'],
+              ] as const
+            ).map(([name, label, mode]) => (
+              <DateTimeField
+                key={name}
+                label={label}
+                mode={mode}
+                value={form[name]}
+                onChange={(value) => update(name, value)}
+                timeZone={form.timeZone}
+                error={errors[name]}
+              />
+            ))}
           </Section>
           <Section title="Booths and applications">
             <Text className="text-sm font-semibold text-black">Accepted categories</Text>
@@ -327,7 +322,16 @@ function DraftEditor({
               <Text className="text-sm text-red-700">{errors.categories}</Text>
             )}
             {field('capacity', 'Booth capacity', { decimal: true })}
-            {field('rentalFee', 'Rental fee (PHP)', { decimal: true })}
+            {field('rentalFee', 'Total rental fee for the event (PHP)', {
+              decimal: true,
+              placeholder: '3000',
+            })}
+            {breakdown && (
+              <Text className="text-sm text-secondary">
+                ₱{breakdown.dailyFee.toLocaleString('en-PH', { maximumFractionDigits: 2 })}/day ·{' '}
+                {breakdown.days} {breakdown.days === 1 ? 'day' : 'days'}
+              </Text>
+            )}
             {field('downpayment', 'Required downpayment (PHP)', { decimal: true })}
             {field('interestTarget', 'Merchant interest target (optional)', { decimal: true })}
           </Section>

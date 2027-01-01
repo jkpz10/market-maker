@@ -58,7 +58,7 @@ function isDraftRecord(value: unknown): value is DraftRecord {
     const count = event.applicationCounts[key];
     if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0) return false;
   }
-  for (const key of ['coverImageUrl', 'setupInstructions']) {
+  for (const key of ['coverImageUrl', 'setupInstructions', 'venueAddress']) {
     if (event[key] !== undefined && typeof event[key] !== 'string') return false;
   }
   for (const key of ['rentalFee', 'downpayment', 'interestTarget']) {

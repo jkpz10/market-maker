@@ -1,5 +1,5 @@
 import { TZDate, tz } from '@date-fns/tz';
-import { format } from 'date-fns';
+import { differenceInCalendarDays, format, isValid, parseISO } from 'date-fns';
 import { DEFAULT_DISCOVERY_LOCATION } from '../../events/data/events.ts';
 import type { EventCategory, MarketEvent } from '../../events/types';
 
@@ -8,6 +8,7 @@ export type DraftForm = {
   coverImageUrl: string;
   description: string;
   place: string;
+  venueAddress: string;
   city: string;
   locationId: string;
   timeZone: string;
@@ -42,6 +43,7 @@ export function draftFormFromEvent(event?: MarketEvent, duplicate = false): Draf
     coverImageUrl: event?.coverImageUrl ?? '',
     description: event?.description ?? '',
     place: event?.place ?? '',
+    venueAddress: event?.venueAddress ?? '',
     city: event?.city ?? DEFAULT_DISCOVERY_LOCATION.city,
     locationId: event?.locationId ?? DEFAULT_DISCOVERY_LOCATION.cityId,
     timeZone: event?.timeZone ?? DEFAULT_DISCOVERY_LOCATION.timeZone,
@@ -87,6 +89,21 @@ function amount(value: string) {
   return /^\d+(\.\d{1,2})?$/.test(value) && Number.isSafeInteger(Math.round(Number(value) * 100));
 }
 
+export function rentalBreakdown(form: DraftForm) {
+  if (
+    !amount(form.rentalFee) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(form.startDate) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(form.endDate)
+  )
+    return undefined;
+  const start = parseISO(form.startDate);
+  const end = parseISO(form.endDate);
+  if (!isValid(start) || !isValid(end)) return undefined;
+  const days = differenceInCalendarDays(end, start) + 1;
+  if (days < 1) return undefined;
+  return { days, dailyFee: Number(form.rentalFee) / days };
+}
+
 type ValidatedForm = Omit<
   MarketEvent,
   'id' | 'organizer' | 'accent' | 'tag' | 'status' | 'applicationCounts'
@@ -121,8 +138,8 @@ export function validateDraft(form: DraftForm): DraftValidation {
   const startAt = localInstant(form.startDate, form.startTime, zone);
   const endAt = localInstant(form.endDate, form.endTime, zone);
   const applicationDeadline = localInstant(form.deadlineDate, form.deadlineTime, zone);
-  if (!startAt) errors.startDate = 'Enter a valid start date and time (YYYY-MM-DD, HH:mm).';
-  if (!endAt) errors.endDate = 'Enter a valid end date and time (YYYY-MM-DD, HH:mm).';
+  if (!startAt) errors.startDate = 'Choose a valid start date and time.';
+  if (!endAt) errors.endDate = 'Choose a valid end date and time.';
   if (startAt && endAt && endAt <= startAt) errors.endDate = 'End must be after the start.';
   if (!applicationDeadline || (startAt && applicationDeadline > startAt))
     errors.deadlineDate = 'Deadline must be a valid date and time on or before the start.';
@@ -142,6 +159,7 @@ export function validateDraft(form: DraftForm): DraftValidation {
       coverImageUrl: form.coverImageUrl.trim(),
       description: form.description.trim(),
       place: form.place.trim(),
+      venueAddress: form.venueAddress.trim() || undefined,
       city: form.city.trim(),
       locationId: form.locationId,
       timeZone: zone,

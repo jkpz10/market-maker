@@ -267,7 +267,7 @@ export function filterEvents(
     const categoryMatch = category === 'All' || event.categories.includes(category);
     const searchMatch =
       !term ||
-      `${event.title} ${event.organizer} ${event.place} ${event.city}`
+      `${event.title} ${event.organizer} ${event.place} ${event.venueAddress ?? ''} ${event.city}`
         .toLocaleLowerCase()
         .includes(term);
     return categoryMatch && searchMatch;

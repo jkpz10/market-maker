@@ -11,6 +11,7 @@ export type MarketEvent = {
   startAt: string;
   endAt: string;
   place: string;
+  venueAddress?: string;
   locationId: string;
   city: string;
   timeZone: string;
